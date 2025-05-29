@@ -2,6 +2,8 @@ from exchange.IExchange import BaseExchange
 from tool.session.ISession import ISession
 from model.distTickItem import DistributeTickerItem
 
+
+
 class GateioExchange(BaseExchange):
     def __init__(self,session:ISession):
         super().__init__(session)

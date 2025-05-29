@@ -5,6 +5,7 @@ from aiohttp import web, WSMsgType
 import json
 import time
 from globalVar import LOGGER
+from tool.config import write_yaml_file
 # 节点信息
 class NodeInfoItem:
     def __init__(self, node_name: str, node_ip: str, node_port: int, exchanges: list,last_heartbeat:int,ws:web.WebSocketResponse,registered_at:int):
@@ -12,7 +13,7 @@ class NodeInfoItem:
         self.node_ip: str = node_ip
         self.node_port: int = node_port
         self.exchanges: list = exchanges
-        self.ws: web.WebSocketResponse = ws
+        self.ws: Optional[web.WebSocketResponse] = ws
         self.last_heartbeat: int = last_heartbeat
         self.registered_at: int = registered_at
 
@@ -33,7 +34,7 @@ class NodeInfoItem:
             "last_heartbeat": self.last_heartbeat,
             "registered_at": self.registered_at,
             "exchanges": self.exchanges,
-            "is_connected": self.ws and not self.ws.closed,
+            "is_connected": self.ws is not None and not self.ws.closed,
         }
 
     def update_heartbeat(self):
@@ -103,18 +104,8 @@ class IMaster(ABC):
         pass
 
     @abstractmethod
-    def reload_config(self):
-        """重新加载配置，例如从 YAML 文件加载节点信息"""
-        pass
-
-    @abstractmethod
-    def save_nodes_to_yaml(self):
+    def save_nodes_to_yaml(self, file_path: str):
         """将当前节点列表（通常是管理员配置的节点）保存到 YAML 文件"""
-        pass
-
-    @abstractmethod
-    def load_nodes_from_yaml(self):
-        """从 YAML 文件加载节点配置"""
         pass
 
 
@@ -177,8 +168,6 @@ class Master(IMaster):
                                 LOGGER.warning(f"来自 {request.remote} 的无效注册信息: {data}")
 
                         elif action == "heartbeat":
-                            print("心跳")
-
                             node_name = data.get("node_name")
                             if node_name:
                                 # 更新节点心跳
@@ -221,14 +210,13 @@ class Master(IMaster):
         await self._runner.setup()
         self._site = web.TCPSite(self._runner, self.host, self.port)
         await self._site.start()
-        LOGGER.info(f"Master 服务已启动于 http://{self.host}:{self.port}")
         LOGGER.info(f"WebSocket 服务可用地址 ws://{self.host}:{self.port}/node_comm")
 
     async def stop(self):
         LOGGER.info("正在停止 Master 服务...")
         async with self._lock:
             for node_name, node_info in list(self.nodes.items()):
-                if node_info.ws and not node_info.ws.closed:
+                if node_info.ws is not None  and not node_info.ws.closed:
                     LOGGER.info(f"正在关闭节点 '{node_name}' 的 WebSocket 连接（服务器关闭）。")
                     await node_info.ws.close(code=1001, message=b'Server shutdown')
             self.nodes.clear()
@@ -247,7 +235,7 @@ class Master(IMaster):
                 existing_node_info = self.nodes[node_name]
                 LOGGER.info(f"节点 '{node_name}' 重新注册或更新连接。")
                 # 关闭旧的 WebSocket 连接（如果存在且不同）
-                if existing_node_info.ws and existing_node_info.ws != ws and not existing_node_info.ws.closed:
+                if existing_node_info.ws is not None and existing_node_info.ws != ws and not existing_node_info.ws.closed:
                     LOGGER.warning(f"关闭节点 '{node_name}' 的旧 WebSocket 连接。")
                     await existing_node_info.ws.close(code=1008, message=b'Replaced by new connection')
                 existing_node_info.update_connection(ws) # 更新 WebSocket 和心跳
@@ -268,15 +256,20 @@ class Master(IMaster):
                 )
                 self.nodes[node_name] = node_info
 
+                # 更新配置文件
+                self.save_nodes_to_yaml()
+
     async def unregister_node(self, node_name: str):
         async with self._lock:
             node_info = self.nodes.pop(node_name, None)
             if node_info:
                 LOGGER.info(f"节点 '{node_name}' 已注销。")
-                if node_info.ws and not node_info.ws.closed:
+                if node_info.ws is not None and not node_info.ws.closed:
                     await node_info.ws.close(code=1000, message=b'Node unregistered')
             else:
                 LOGGER.debug(f"尝试注销节点 '{node_name}'，但未找到该节点。")
+
+            self.save_nodes_to_yaml()
 
     def update_node_heartbeat(self, node_name: str):
         node_info = self.nodes.get(node_name)
@@ -297,7 +290,7 @@ class Master(IMaster):
         node_list_data = []
         current_nodes_snapshot = list(self.nodes.values())
         for node_info in current_nodes_snapshot:
-            if node_info.ws and not node_info.ws.closed:
+            if node_info.ws is not None and not node_info.ws.closed:
                 node_list_data.append(node_info.to_dict())
         return node_list_data
     
@@ -306,17 +299,11 @@ class Master(IMaster):
         if node_info:
             return node_info.to_dict()
         return None
-    
-    def reload_config(self):
-        LOGGER.info("重新加载配置 (功能待实现)。")
-        self.load_nodes_from_yaml()
 
-    def save_nodes_to_yaml(self):
+    def save_nodes_to_yaml(self, file_path: str = "nodes.yaml"):
         LOGGER.info("保存节点列表到 YAML (功能待实现)。")
+        write_yaml_file(self.get_node_list(), file_path)
 
-
-    def load_nodes_from_yaml(self):
-        LOGGER.info("从 YAML 加载节点列表 (功能待实现)。")
  
 
 
