@@ -1,4 +1,5 @@
 import os
+from datetime import datetime, timezone, timedelta
 def create_file_if_not_exists(filepath):
     """
     检查文件是否存在，如果不存在则创建一个空文件。
@@ -16,3 +17,9 @@ def create_file_if_not_exists(filepath):
             raise Exception(f"创建文件时发生未知错误 {filepath}: {e}")
     else:
         pass
+
+def calculate_beijing_time(timestamp:int) -> str:
+    """
+    计算北京时间,输入为秒级时间戳
+    """
+    return datetime.fromtimestamp(timestamp, timezone(timedelta(hours=8)))

@@ -1,7 +1,5 @@
 from exchange.IExchange import BaseExchange
 from tool.session.ISession import ISession
-from model.distTickItem import DistributeTickerItem
-
 
 
 class GateioExchange(BaseExchange):

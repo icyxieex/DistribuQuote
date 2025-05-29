@@ -1,11 +1,11 @@
 from typing import List
 
 class DistributeTickerItem:
-    def __init__(self, exchange: str, type: str, symbol: List[str]):
+    def __init__(self, exchange: str, product: str, symbol: List[str]):
         self.exchange = exchange
-        self.type = type
+        self.product = product
         self.symbol = symbol
 
     def __repr__(self):
-        return f"DistributeTickerItem(exchange='{self.exchange}', type='{self.type}', symbol={self.symbol})"
+        return f"DistributeTickerItem(exchange='{self.exchange}', product='{self.product}', symbol={self.symbol})"
 

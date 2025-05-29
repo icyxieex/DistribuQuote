@@ -8,7 +8,7 @@ from typing import Dict, List, Optional
 from globalVar import LOGGER
 from exchange.IExchange import IExchange
 from model.distTickItem import DistributeTickerItem
-from datetime import datetime, timezone, timedelta
+from tool.common import calculate_beijing_time
 
 
 class INodeWork(ABC):
@@ -91,8 +91,7 @@ class NodeWork(INodeWork):
             results = await asyncio.gather(*all_exchange_tasks, return_exceptions=True)
 
 
-            timestamp_s = timestamp / 1000
-            beijing_time = datetime.fromtimestamp(timestamp_s, timezone(timedelta(hours=8)))
+            beijing_time = calculate_beijing_time(timestamp // 1000)
             LOGGER.info(f"Node '{self.node_name}, {self.node_ip}, {self.node_port}': 北京时间: {beijing_time}批次抓取数据完成")
 
 

@@ -1,10 +1,12 @@
 from typing import Dict, List, Optional, Any
 from abc import ABC, abstractmethod
-import asyncio
 from aiohttp import web, WSMsgType
 import json
 from globalVar import LOGGER
+
+# 服务模块
 from master.nodeManager import NodeManager
+from master.exchangeManager import ExchangeManager
 
 class IMaster(ABC):
     @abstractmethod
@@ -22,7 +24,7 @@ class IMaster(ABC):
         """ 处理节点的WebSocket连接 """
         pass
 
-# 主节点的实现
+# 主节点的实现,负责启动服务
 class Master(IMaster):
     def __init__(self,host:str = "0.0.0.0",port:int = 8080):
         self.host = host
@@ -35,7 +37,11 @@ class Master(IMaster):
 
         # 节点控制器
         self.node_manager = NodeManager()
-        # 
+        # 交易所管理器
+        self.exchange_manager = ExchangeManager()
+        # 任务管理器
+        
+
 
     async def websocket_handler(self, request: web.Request) -> web.WebSocketResponse:
         """
