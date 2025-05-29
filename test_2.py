@@ -2,7 +2,7 @@
 from node.nodeWork import NodeWork
 from exchange.gateioExchange import GateioExchange
 from tool.session.asyncSession import AsyncSession
-from model.distTickItem import DistributeTickerItem
+from model import ExchangeTaskItem
 import asyncio
 from globalVar import LOGGER
 

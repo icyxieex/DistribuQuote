@@ -5,7 +5,7 @@ from typing import Awaitable, Any
 from tool.common import calculate_beijing_time
 import time
 from globalVar import LOGGER
-from model.exchangeTaskItem import ExchangeTaskItem
+from model import ExchangeTaskItem
 
 # 这里定义的是对外部的接口
 class IExchangeManager(ABC):

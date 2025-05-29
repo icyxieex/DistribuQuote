@@ -5,8 +5,7 @@ import json
 from globalVar import LOGGER
 
 # 服务模块
-from master.nodeManager import NodeManager
-from master.exchangeManager import ExchangeManager
+from master import NodeManager,ExchangeManager,TaskManager
 
 class IMaster(ABC):
     @abstractmethod
@@ -40,8 +39,7 @@ class Master(IMaster):
         # 交易所管理器
         self.exchange_manager = ExchangeManager()
         # 任务管理器
-        
-
+        self.task_manager = TaskManager(self.node_manager,self.exchange_manager)
 
     async def websocket_handler(self, request: web.Request) -> web.WebSocketResponse:
         """

@@ -7,7 +7,7 @@ from abc import ABC, abstractmethod
 from typing import Dict, List, Optional 
 from globalVar import LOGGER
 from exchange.IExchange import IExchange
-from model.distTickItem import DistributeTickerItem
+from model import ExchangeTaskItem
 from tool.common import calculate_beijing_time
 
 
@@ -20,7 +20,7 @@ class INodeWork(ABC):
         pass
 
     @abstractmethod
-    async def distribute_ticker(self,taskList:DistributeTickerItem):
+    async def distribute_ticker(self,taskList:ExchangeTaskItem):
         """
         分发ticker任务到注册的交易所
         """
@@ -64,7 +64,7 @@ class NodeWork(INodeWork):
     def register_exchange(self, name: str, exchange: IExchange):
         self.exchanges[name] = exchange
 
-    async def distribute_ticker(self,timestamp:int, taskList: List[DistributeTickerItem]):
+    async def distribute_ticker(self,timestamp:int, taskList: List[ExchangeTaskItem]):
         if not self.exchanges:
             return
 
@@ -368,7 +368,7 @@ class NodeWork(INodeWork):
                 await asyncio.sleep(10)
 
     # 异步处理
-    async def _process_item_async(self, ex_instance: IExchange, timestamp:int, item: DistributeTickerItem, ex_name: str):
+    async def _process_item_async(self, ex_instance: IExchange, timestamp:int, item: ExchangeTaskItem, ex_name: str):
         try:
             return await ex_instance.process_ticker_item(timestamp,item)
         except Exception as e:
@@ -376,7 +376,7 @@ class NodeWork(INodeWork):
             raise
 
     # 同步处理
-    def _process_item_sync(self, ex_instance: IExchange, timestamp:int, item: DistributeTickerItem, ex_name: str):
+    def _process_item_sync(self, ex_instance: IExchange, timestamp:int, item: ExchangeTaskItem, ex_name: str):
         try:
             return ex_instance.process_ticker_item(timestamp,item)
         except Exception as e:

@@ -111,7 +111,7 @@ class NodeManager(INodeManager):
     def get_node(self, node_name: str) -> Optional[Dict[str, Any]]:
         node_info = self.nodes.get(node_name) # 无锁获取
         if node_info:
-            return node_info.to_dict()
+            return node_info
         return None
 
     def save_nodes_to_yaml(self, file_path: str = "nodes.yaml"):

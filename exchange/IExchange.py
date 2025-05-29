@@ -1,6 +1,6 @@
 # 交易所接口,其他的交易所都应该实现这个接口,
 from abc import ABC, abstractmethod
-from model.distTickItem import DistributeTickerItem
+from model import exchangeTaskItem
 from tool.session.ISession import ISession
 from typing import Dict,Callable
 
@@ -34,7 +34,7 @@ class IExchange(ABC):
         pass
 
     @abstractmethod
-    async def process_ticker_item(self,timestamp:int,item:DistributeTickerItem):
+    async def process_ticker_item(self,timestamp:int,item:exchangeTaskItem):
         """
         根据传入的item,进行分发
         """
@@ -67,14 +67,14 @@ class BaseExchange(IExchange):
 
 
     # 分发器
-    async def process_ticker_item(self,timestamp:int,item:DistributeTickerItem):
+    async def process_ticker_item(self,timestamp:int,item:exchangeTaskItem):
         if item.product == "spot":
-            return await self.get_spot_ticker(timestamp,item.symbol)
+            return await self.get_spot_ticker(timestamp,item.task_list)
         elif item.product == 'perp':
-            return await self.get_perp_ticker(timestamp,item.symbol)
+            return await self.get_perp_ticker(timestamp,item.task_list)
         return None
 
-    def get_task_method(self) -> Dict[str,Callable]:
+    def get_task_m(self) -> Dict[str,Callable]:
         # 直接返回函数指针
         return {
             "spot":self.get_spot_symbols,
