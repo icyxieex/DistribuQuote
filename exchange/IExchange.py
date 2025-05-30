@@ -6,7 +6,7 @@ from typing import Dict,Callable
 
 class IExchange(ABC):
     @abstractmethod
-    def get_spot_symbols(self) -> list | None:
+    async def get_spot_symbols(self) -> list | None:
         """
         获取现货的symbol
         """
@@ -20,7 +20,7 @@ class IExchange(ABC):
         pass
     
     @abstractmethod
-    def get_perp_symbols(self) -> list | None:
+    async def get_perp_symbols(self) -> list | None:
         """
         获取合约的symbol
         """
@@ -41,9 +41,9 @@ class IExchange(ABC):
         pass
 
     @abstractmethod
-    def get_task_list(self) -> Dict[str,list]:
+    def get_task_method(self) -> Dict[str,list]:
         """
-        获取任务列表
+        获取任务函数指针
         """
         pass
 
@@ -74,7 +74,7 @@ class BaseExchange(IExchange):
             return await self.get_perp_ticker(timestamp,item.task_list)
         return None
 
-    def get_task_m(self) -> Dict[str,Callable]:
+    def get_task_method(self) -> Dict[str,Callable]:
         # 直接返回函数指针
         return {
             "spot":self.get_spot_symbols,

@@ -2,19 +2,15 @@ from abc import ABC, abstractmethod
 from model import ExchangeTaskItem,NodeInfoItem
 from typing import List,Dict,Optional
 
-from master import NodeManager,ExchangeManager
+from . import NodeManager,ExchangeManager
 
 from globalVar import LOGGER
 import asyncio
 from aiohttp import web
 from collections import defaultdict
+from model import DistributeTaskItem
 
-class DistributeTaskItem:
-    def __init__(self,node_name:str,exchange:str,product:str,task_list:list):
-        self.node_name = node_name
-        self.exchange = exchange
-        self.product = product
-        self.task_list = task_list
+
 
 # 任务管理器接口
 class ITaskManager(ABC):

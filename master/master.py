@@ -5,7 +5,7 @@ import json
 from globalVar import LOGGER
 
 # 服务模块
-from master import NodeManager,ExchangeManager,TaskManager
+from .module import NodeManager,ExchangeManager,TaskManager
 
 class IMaster(ABC):
     @abstractmethod
@@ -128,7 +128,14 @@ class Master(IMaster):
         await self._runner.setup()
         self._site = web.TCPSite(self._runner, self.host, self.port)
         await self._site.start()
+    
+        # 启动交易所管理器
+        await self.exchange_manager.start()
+        # 启动任务管理器
+        await self.task_manager.start()
+        
         LOGGER.info(f"WebSocket 服务可用地址 ws://{self.host}:{self.port}/node_comm")
+        LOGGER.info("Master 服务已启动。")
 
     async def stop(self):
         LOGGER.info("正在停止 Master 服务...")

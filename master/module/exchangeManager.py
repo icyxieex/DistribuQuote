@@ -95,7 +95,7 @@ class ExchangeManager(IExchangeManager):
                 )
 
         if not all_exchange_tasks:
-            LOGGER.warning("没有任务需要执行")
+            LOGGER.warning("交易所列表为空")
             return True
 
         results = await asyncio.gather(*all_exchange_tasks)

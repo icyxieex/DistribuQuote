@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import Dict, List, Any ,Optional
-from model.nodeInfoItem import NodeInfoItem
+from model import NodeInfoItem
 import asyncio
 from globalVar import LOGGER
 import time

@@ -1,4 +1,4 @@
-from master.master import Master
+from master import Master
 import asyncio
 from globalVar import LOGGER
 
