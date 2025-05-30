@@ -13,7 +13,9 @@ class BinanceExchange(BaseExchange):
 
     async def get_spot_ticker(self,timestamp:int,symbolList:list | None = None) -> list | None:
         url = "https://api.binance.com/api/v3/ticker/24hr"
-        data = await self.fetch_data(url)
+        data = await self.session.get(url)
+        if data is None:
+            return None
 
         results = []
         for item in data:
@@ -33,7 +35,9 @@ class BinanceExchange(BaseExchange):
     
     async def get_perp_ticker(self,timestamp:int,symbolList:list | None = None) -> list | None:
         url = "https://fapi.binance.com/fapi/v1/ticker/bookTicker"
-        data = await self.fetch_data(url)
+        data = await self.session.get(url)
+        if data is None:
+            return None
 
         results = []
         for item in data:

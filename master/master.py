@@ -2,6 +2,7 @@ from typing import Dict, List, Optional, Any
 from abc import ABC, abstractmethod
 from aiohttp import web, WSMsgType
 import json
+from exchange import IExchange
 from globalVar import LOGGER
 
 # 服务模块
@@ -21,6 +22,11 @@ class IMaster(ABC):
     @abstractmethod
     async def websocket_handler(self, request: web.Request) -> web.WebSocketResponse:
         """ 处理节点的WebSocket连接 """
+        pass
+
+    @abstractmethod
+    def add_exchange(self,name:str,exchange:IExchange):
+        """ 添加交易所 """
         pass
 
 # 主节点的实现,负责启动服务
@@ -147,3 +153,6 @@ class Master(IMaster):
         if self._runner:
             await self._runner.cleanup()
         LOGGER.info("Master 服务已停止。")
+
+    def add_exchange(self,name:str,exchange:IExchange):
+        self.exchange_manager.add_exchange(name,exchange)

@@ -9,6 +9,7 @@ import asyncio
 from aiohttp import web
 from collections import defaultdict
 from model import DistributeTaskItem
+import time
 
 
 
@@ -102,13 +103,14 @@ class TaskManager(ITaskManager):
             exchange_node = list(filter(lambda x: task.exchange in x["exchanges"], alive_node_list))
             node_count = len(exchange_node)
             if node_count == 0:
+                LOGGER.warning(f"{task.exchange}-{task.product},目前没有可用的节点")
                 continue
 
             if task.task_list is None:
                 if node_count == 1:
                     node_task_list.append(DistributeTaskItem(exchange_node[0]["name"],task.exchange,task.product,None))
                 else:
-                    LOGGER.error(f"无法在多个节点上分配{task.exchange}-{task.product}的全量任务,目前只分配给{exchange_node[0]['name']}，请检查节点配置")
+                    LOGGER.warning(f"无法在多个节点上分配{task.exchange}-{task.product}的全量任务,目前只分配给{exchange_node[0]['name']}，请检查节点配置")
                     # 只分配一个节点
                     node_task_list.append(DistributeTaskItem(exchange_node[0]["name"],task.exchange,task.product,None))
             else:
@@ -157,7 +159,10 @@ class TaskManager(ITaskManager):
                             payload_list = [task.to_dict() for task in tasks_for_node]
                             message_to_send = {
                                 "action": "get_ticker_task",
-                                "payload": payload_list
+                                "payload": {
+                                    "data": payload_list,
+                                    "timestamp": int(time.time() * 1000)
+                                }
                             }
                             send_coroutines.append(
                                 self._send_message_to_node(node_info_item.ws, message_to_send, node_name)
@@ -186,7 +191,6 @@ class TaskManager(ITaskManager):
         """辅助函数：向节点的WebSocket发送JSON消息。"""
         try:
             await ws.send_json(message)
-            LOGGER.debug(f"已成功向节点 '{node_name}' 发送消息。")
         except Exception as e:
             LOGGER.error(f"向节点 '{node_name}' 发送消息失败: {e}", exc_info=True)
             raise

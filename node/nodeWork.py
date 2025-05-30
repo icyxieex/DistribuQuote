@@ -89,7 +89,7 @@ class NodeWork(INodeWork):
         
         if all_exchange_tasks:
             results = await asyncio.gather(*all_exchange_tasks, return_exceptions=True)
-
+            print(results)
 
             beijing_time = calculate_beijing_time(timestamp // 1000)
             LOGGER.info(f"Node '{self.node_name}, {self.node_ip}, {self.node_port}': 北京时间: {beijing_time}批次抓取数据完成")
@@ -263,13 +263,10 @@ class NodeWork(INodeWork):
                     break 
 
                 msg = await self._websocket_connection.receive()
-                print(msg)
 
                 if msg is None: 
                     continue
-
                 if msg.type == aiohttp.WSMsgType.TEXT:
-                    LOGGER.debug(f"Node '{self.node_name}': 收到主节点消息: {msg.data}")
                     await self._handle_master_message(msg.data) # Assume _handle_master_message exists
                 elif msg.type == aiohttp.WSMsgType.CLOSED:
                     LOGGER.info(f"Node '{self.node_name}': 主节点关闭了WebSocket连接。")
@@ -298,13 +295,10 @@ class NodeWork(INodeWork):
         try:
             data = json.loads(message_data)
             action = data.get("action")
-            LOGGER.info(f"Node '{self.node_name}': 正在处理主节点消息, action: {action}")
-            if action == "new_task": # 假设这是主节点下发任务的动作
-                # ... 处理任务 ...
-                LOGGER.info(f"Node '{self.node_name}': 收到新任务: {data.get('task_details')}")
-            elif action == "config_update":
-                # ... 处理配置更新 ...
-                LOGGER.info(f"Node '{self.node_name}': 收到配置更新: {data.get('config')}")
+            if action == "get_ticker_task":
+                # 爬取数据的任务
+                task_list = [ExchangeTaskItem(item.get("exchange"),item.get("product"),item.get("task_list")) for item in data.get("payload").get("data")]
+                await self.distribute_ticker(data.get("payload").get("timestamp"),task_list)
             else:
                 LOGGER.warning(f"Node '{self.node_name}': 未知的主节点消息 action: {action}")
         except json.JSONDecodeError:

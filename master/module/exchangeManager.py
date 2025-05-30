@@ -104,7 +104,7 @@ class ExchangeManager(IExchangeManager):
 
         for result_item in results:
             if result_item.get("status") == "failure":
-                return False 
+                return False
             new_task_list.append(ExchangeTaskItem(result_item.get("ex_name"),result_item.get("product"),result_item.get("result")))
 
         # 更新任务列表
