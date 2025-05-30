@@ -7,10 +7,10 @@ class GateioExchange(BaseExchange):
         super().__init__(session)
 
     async def get_spot_symbols(self) -> list[str]:
-        return ["BTC_USDT","ETH_USDT","SOL_USDT","XRP_USDT","ADA_USDT","DOT_USDT","LINK_USDT","BCH_USDT","LTC_USDT","XLM_USDT","XMR_USDT","XRP_USDT","ADA_USDT","DOT_USDT","LINK_USDT","BCH_USDT","LTC_USDT","XLM_USDT","XMR_USDT"]
+        return None
     
     async def get_perp_symbols(self) -> list[str]:
-        return ["BTC_USDT","ETH_USDT","SOL_USDT","XRP_USDT","ADA_USDT","DOT_USDT","LINK_USDT","BCH_USDT","LTC_USDT","XLM_USDT","XMR_USDT"]
+        return None
 
     async def get_spot_ticker(self,timestamp:int,symbolList:list | None = None) -> list | None:
         url = "https://api.gateio.ws/api/v4/spot/tickers"

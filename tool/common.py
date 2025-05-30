@@ -1,4 +1,5 @@
 import os
+import yaml
 from datetime import datetime, timezone, timedelta
 def create_file_if_not_exists(filepath):
     """
@@ -23,3 +24,28 @@ def calculate_beijing_time(timestamp:int) -> str:
     计算北京时间,输入为秒级时间戳
     """
     return datetime.fromtimestamp(timestamp, timezone(timedelta(hours=8)))
+
+
+def write_yaml_file(data, output_path):
+    """
+    将一个 Python 字典或列表写入到指定的 YAML 文件
+
+    Args:
+        data (dict or list): 要写入的数据 (通常是一个字典)
+        output_path (str): 要写入的 YAML 文件路径
+    """
+    try:
+
+        parent_dir = os.path.dirname(output_path)
+        if parent_dir and not os.path.exists(parent_dir):
+            os.makedirs(parent_dir, exist_ok=True) 
+        with open(output_path, 'w', encoding='utf-8') as f:
+            yaml.dump(data, f, allow_unicode=True, default_flow_style=False, sort_keys=False, indent=2)
+
+
+    except IOError as e:
+        raise IOError(f"写入文件时发生 I/O 错误: {e}")
+    except yaml.YAMLError as e:
+        raise yaml.YAMLError(f"将数据序列化为 YAML 时发生错误: {e}")
+    except Exception as e:
+        raise Exception(f"写入文件时发生未知错误: {e}")

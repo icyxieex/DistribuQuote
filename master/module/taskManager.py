@@ -94,21 +94,29 @@ class TaskManager(ITaskManager):
         # 全量任务列表
         task_list = self.exchange_manager.get_task_list()
 
+
         node_task_list:List[DistributeTaskItem] = []
 
         # 根据交易所和类型
         for task in task_list:
-            exchange_node = list(filter(lambda x: x.exchanges.contains(task.exchange),alive_node_list))
-
+            exchange_node = list(filter(lambda x: task.exchange in x["exchanges"], alive_node_list))
             node_count = len(exchange_node)
             if node_count == 0:
                 continue
-            
-            # 根据count对task_list进行拆分
-            for i in range(node_count):
-                # 拆分后的任务列表
-                split_task_list = task.task_list[i::node_count]
-                node_task_list.append(DistributeTaskItem(exchange_node[i].name,task.exchange,task.product,split_task_list))
+
+            if task.task_list is None:
+                if node_count == 1:
+                    node_task_list.append(DistributeTaskItem(exchange_node[0]["name"],task.exchange,task.product,None))
+                else:
+                    LOGGER.error(f"无法在多个节点上分配{task.exchange}-{task.product}的全量任务,目前只分配给{exchange_node[0]['name']}，请检查节点配置")
+                    # 只分配一个节点
+                    node_task_list.append(DistributeTaskItem(exchange_node[0]["name"],task.exchange,task.product,None))
+            else:
+                # 根据count对task_list进行拆分
+                for i in range(node_count):
+                    # 拆分后的任务列表
+                    split_task_list = task.task_list[i::node_count]
+                    node_task_list.append(DistributeTaskItem(exchange_node[i]["name"],task.exchange,task.product,split_task_list))
         
         # 根据node_name进行分组
         return self.group_by(node_task_list)
@@ -151,7 +159,6 @@ class TaskManager(ITaskManager):
                                 "action": "get_ticker_task",
                                 "payload": payload_list
                             }
-                            LOGGER.debug(f"准备向节点 {node_name} 发送 {len(payload_list)} 组任务。")
                             send_coroutines.append(
                                 self._send_message_to_node(node_info_item.ws, message_to_send, node_name)
                             )
@@ -159,7 +166,6 @@ class TaskManager(ITaskManager):
                             LOGGER.warning(f"节点 '{node_name}' 未找到，或其 WebSocket 连接不可用/已关闭。跳过此节点的任务分发。")
                     
                     if send_coroutines:
-                        LOGGER.debug(f"尝试并发地向 {len(send_coroutines)} 个节点发送任务。")
                         results = await asyncio.gather(*send_coroutines, return_exceptions=True)
                         for res in results:
                             if isinstance(res, Exception):

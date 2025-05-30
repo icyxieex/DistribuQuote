@@ -62,7 +62,7 @@ class ExchangeManager(IExchangeManager):
 
     async def _execute_and_format_task(self, ex_name: str, product: Any, individual_task_coro: Awaitable):
         """
-        执行单个任务并格式化结果
+        包装单个任务的执行结果
         """
         try:
             result = await individual_task_coro
@@ -104,7 +104,6 @@ class ExchangeManager(IExchangeManager):
 
         for result_item in results:
             if result_item.get("status") == "failure":
-                LOGGER.error(f"获取全量任务失败")
                 return False 
             new_task_list.append(ExchangeTaskItem(result_item.get("ex_name"),result_item.get("product"),result_item.get("result")))
 
@@ -140,9 +139,9 @@ class ExchangeManager(IExchangeManager):
                 if success:
                     now_time = calculate_beijing_time(time.time())
                     LOGGER.info(f"全量任务列表更新成功. {now_time}")
-                    await asyncio.sleep(10 * 60)
+                    await asyncio.sleep(60 * 10)
                 else:
-                    LOGGER.warning("全量任务列表更新失败. 5秒后重试")
+                    LOGGER.error("全量任务列表更新失败. 5秒后重试")
                     await asyncio.sleep(5)  
 
             except asyncio.CancelledError:

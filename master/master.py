@@ -30,6 +30,7 @@ class Master(IMaster):
         self.port = port
 
         self.app = web.Application()
+        # 注册WebSocket路由
         self.app.router.add_get('/node_comm', self.websocket_handler)
         self._runner: Optional[web.AppRunner] = None
         self._site: Optional[web.TCPSite] = None
@@ -129,11 +130,11 @@ class Master(IMaster):
         self._site = web.TCPSite(self._runner, self.host, self.port)
         await self._site.start()
     
-        # 启动交易所管理器
+        # 启动交易所的全量任务列表更新任务
         await self.exchange_manager.start()
-        # 启动任务管理器
+        # 启动任务分发任务
         await self.task_manager.start()
-        
+    
         LOGGER.info(f"WebSocket 服务可用地址 ws://{self.host}:{self.port}/node_comm")
         LOGGER.info("Master 服务已启动。")
 

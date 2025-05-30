@@ -1,3 +1,4 @@
 from .exchangeTaskItem import ExchangeTaskItem
 from .nodeInfoItem import NodeInfoItem
-__all__ = ["ExchangeTaskItem", "NodeInfoItem"]
+from .distributeTaskItem import DistributeTaskItem
+__all__ = ["ExchangeTaskItem", "NodeInfoItem","DistributeTaskItem"]

@@ -1,8 +1,7 @@
 # 测试子节点的数据获取功能
 from node.nodeWork import NodeWork
-from exchange.gateioExchange import GateioExchange
+from exchange import BinanceExchange,GateioExchange
 from tool.session.asyncSession import AsyncSession
-from model import ExchangeTaskItem
 import asyncio
 from globalVar import LOGGER
 
@@ -12,6 +11,8 @@ async def main():
         asyncSession = AsyncSession()
         gateio = GateioExchange(session=asyncSession)
         node.register_exchange("gateio",gateio)
+        binance = BinanceExchange(session=asyncSession)
+        node.register_exchange("binance",binance)
         node.start_connection_manager()
         while True:
             await asyncio.sleep(3600) # 保持活动状态，或处理其他任务

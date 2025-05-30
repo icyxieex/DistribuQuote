@@ -262,7 +262,8 @@ class NodeWork(INodeWork):
                     LOGGER.info(f"Node '{self.node_name}': WebSocket 连接在监听循环中丢失。")
                     break 
 
-                msg = await self._websocket_connection.receive() 
+                msg = await self._websocket_connection.receive()
+                print(msg)
 
                 if msg is None: 
                     continue

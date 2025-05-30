@@ -1,0 +1,9 @@
+- name: test2_node
+  ip: 192.0.0.2
+  port: 8100
+  last_heartbeat: 1748586370.685072
+  registered_at: 1748586370.685072
+  exchanges:
+  - gateio
+  - binance
+  is_connected: true

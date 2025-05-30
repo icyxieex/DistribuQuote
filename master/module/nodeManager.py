@@ -4,7 +4,7 @@ from model import NodeInfoItem
 import asyncio
 from globalVar import LOGGER
 import time
-from tool.config import write_yaml_file
+from tool.common import write_yaml_file
 from aiohttp import web
 
 # 这里定义的是对外部的接口
