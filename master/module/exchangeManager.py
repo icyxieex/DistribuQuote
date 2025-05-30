@@ -137,7 +137,7 @@ class ExchangeManager(IExchangeManager):
                 success = await self.generate_task_list()
 
                 if success:
-                    now_time = calculate_beijing_time(time.time())
+                    now_time = calculate_beijing_time(int(time.time()))
                     LOGGER.info(f"全量任务列表更新成功. {now_time}")
                     await asyncio.sleep(60 * 10)
                 else:

@@ -9,8 +9,8 @@ async def main():
     try:
         node = NodeWork(node_name="test_node", node_ip="192.0.0.1", node_port=8000, master_ip="127.0.0.1", master_port=8000)
         asyncSession = AsyncSession()
-        gateio = GateioExchange(session=asyncSession)
-        node.register_exchange("gateio",gateio)
+        # gateio = GateioExchange(session=asyncSession)
+        # node.register_exchange("gateio",gateio)
 
         # binance
         binance = BinanceExchange(session=asyncSession)

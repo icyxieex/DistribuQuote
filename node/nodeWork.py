@@ -88,6 +88,7 @@ class NodeWork(INodeWork):
                     )
         
         if all_exchange_tasks:
+            # 检查是否所有的任务都完成
             results = await asyncio.gather(*all_exchange_tasks, return_exceptions=True)
             print(results)
 

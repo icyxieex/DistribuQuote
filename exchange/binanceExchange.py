@@ -1,5 +1,7 @@
 from exchange.IExchange import BaseExchange
 from tool.session.ISession import ISession
+import time
+import asyncio
 
 class BinanceExchange(BaseExchange):
     def __init__(self,session:ISession):
@@ -13,7 +15,8 @@ class BinanceExchange(BaseExchange):
 
     async def get_spot_ticker(self,timestamp:int,symbolList:list | None = None) -> list | None:
         url = "https://api.binance.com/api/v3/ticker/24hr"
-        data = await self.session.get(url)
+        task_list = [self.session.get(url,params={"symbol":symbol}) for symbol in symbolList]
+        data = await asyncio.gather(*task_list,return_exceptions=True)
         if data is None:
             return None
 
@@ -32,13 +35,14 @@ class BinanceExchange(BaseExchange):
                 float(item.get("askQty", 0) or 0)
             ])
         return results
+
     
     async def get_perp_ticker(self,timestamp:int,symbolList:list | None = None) -> list | None:
         url = "https://fapi.binance.com/fapi/v1/ticker/bookTicker"
-        data = await self.session.get(url)
-        if data is None:
-            return None
-
+        # 根据symbol创建并发请求
+        tasks = [self.session.get(url,params={"symbol":symbol}) for symbol in symbolList]
+        data = await asyncio.gather(*tasks,return_exceptions=True)
+  
         results = []
         for item in data:
             if item.get("symbol", "UNKNOWN").endswith('USDT') != True:
