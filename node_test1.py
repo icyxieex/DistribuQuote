@@ -17,7 +17,7 @@ async def main():
         node.register_exchange("binance",binance)
 
 
-        node.start_connection_manager()
+        node.start()
 
 
         while True:

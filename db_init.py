@@ -36,12 +36,18 @@ def query_all_tables(clickhouse_conn: ClickHouseConn):
     result = clickhouse_conn.execute_query(sql)
     return result
 
+# 查询表的列名
+def query_table_columns(clickhouse_conn: ClickHouseConn,table_name:str):
+    sql = f"SHOW CREATE TABLE {table_name}"
+    result = clickhouse_conn.execute_query(sql)
+    return result
+
 
 def main():
     # 获取clickhouse配置
     clickhouse_host = CONFIG.get_value('database.host')
     clickhouse_port = CONFIG.get_value('database.port')
-    clickhouse_database = CONFIG.get_value('database.db')
+    clickhouse_database = CONFIG.get_value('database.database')
     clickhouse_user = CONFIG.get_value('database.username')
     clickhouse_password = CONFIG.get_value('database.password')
 
@@ -52,6 +58,11 @@ def main():
     # create_table(clickhouse_conn,"quote")
     # create_table(clickhouse_conn,"crypto_test.quote")
     # print(query_all_tables(clickhouse_conn))
+    print(query_table_columns(clickhouse_conn,"quote"))
+
+    # 进行数据库查询
+    
+
 
 if __name__ == "__main__":
     main()

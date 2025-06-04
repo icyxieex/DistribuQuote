@@ -63,8 +63,6 @@ class ClickHouseConn:
         Returns:
             The number of rows successfully prepared for insertion.
         """
-        if not data or not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
-            raise ValueError("Data must be a non-empty list of dictionaries.")
 
         if not self.client:
             print("Client not connected. Attempting to reconnect...")

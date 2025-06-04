@@ -1,5 +1,6 @@
+from datetime import datetime, timezone
 class Quote:
-    def __init__(self, timestamp: int, 
+    def __init__(self, timestamp: float, 
                 exchange: str, 
                 product: str, 
                 symbol: str, 
@@ -11,7 +12,7 @@ class Quote:
                 base_coin: str,
                 quote_coin: str,
                 ):
-        self.request_ts = timestamp
+        self.request_ts = datetime.fromtimestamp(timestamp, timezone.utc)
         self.exchange = exchange
         self.product = product
         self.symbol = symbol
@@ -37,8 +38,15 @@ class Quote:
             "base_coin": self.base_coin,
             "quote_coin": self.quote_coin
         }
+    def to_list(self):
+        return [
+            self.request_ts, self.exchange, self.product, self.symbol,
+            self.last_price, self.bid_price, self.bid_size,
+            self.ask_price, self.ask_size, self.base_coin, self.quote_coin
+        ]
 
-    def key_to_list(self):
+    @staticmethod
+    def key_to_list():
         return [
             'request_ts', 'exchange', 'product', 'symbol',
             'last_price', 'bid_price', 'bid_size',
@@ -46,4 +54,4 @@ class Quote:
         ]
 
     def __str__(self):
-        return f"Quote(timestamp={self.timestamp}, exchange={self.exchange}, product={self.product}, symbol={self.symbol}, last_price={self.last_price}, bid_price={self.bid_price}, bid_size={self.bid_size}, ask_price={self.ask_price}, ask_size={self.ask_size}, base_coin={self.base_coin}, quote_coin={self.quote_coin})"
+        return f"Quote(request_ts={self.request_ts.strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]}, exchange={self.exchange}, product={self.product}, symbol={self.symbol}, last_price={self.last_price}, bid_price={self.bid_price}, bid_size={self.bid_size}, ask_price={self.ask_price}, ask_size={self.ask_size}, base_coin={self.base_coin}, quote_coin={self.quote_coin})"

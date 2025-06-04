@@ -21,7 +21,6 @@ class TempFileInserter:
 
     def file_write(self,data:list,timestamp:int):
         random_id = generate_client_order_id()
-        print(data)
         final_path = os.path.join(self.upload_dir, f"{timestamp}_{random_id}.output.xz")
         temp_path = final_path + ".tmp"
 
@@ -65,10 +64,11 @@ class TempFileInserter:
         while retry_count < max_retries:
             try:
                 self.clickhouse_conn.insert(
-                    'quote',
-                    combined_data,
-                    column_names=Quote.key_to_list()
+                    table_name='quote',
+                    data=combined_data,
+                    columns=Quote.key_to_list()
                 )
+                
                 for path in files_to_delete:
                     os.remove(path)
                 print(f"[{datetime.now()}] Uploaded {len(combined_data)} rows from {len(files_to_delete)} files")

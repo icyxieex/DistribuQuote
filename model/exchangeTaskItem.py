@@ -11,3 +11,6 @@ class ExchangeTaskItem:
             "product":self.product,
             "task_list":self.task_list
         }
+
+    def __str__(self):
+        return f"ExchangeTaskItem(exchange={self.exchange}, product={self.product}, task_list={self.task_list})"

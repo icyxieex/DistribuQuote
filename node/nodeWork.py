@@ -92,6 +92,8 @@ class NodeWork(INodeWork):
 
         for item in taskList:
             for ex_name, ex_instance in self.exchanges.items():
+                if item.exchange != ex_name:
+                    continue
                 # 异步函数
                 if asyncio.iscoroutinefunction(ex_instance.process_ticker_item):
                     all_exchange_tasks.append(
@@ -105,8 +107,18 @@ class NodeWork(INodeWork):
         
         if all_exchange_tasks:
             results = await asyncio.gather(*all_exchange_tasks)
-            results = [result for result in results if result is not None]
-            self.temp_file_inserter.file_write(results,timestamp)
+            
+            all_data = []
+            for result in results:
+                if result is None:
+                    continue
+                for item in result:
+                    if 0 in item or 'UNKNOWN' in item:
+                        continue
+                    all_data.append(item)
+
+            # print(len(all_data))
+            self.temp_file_inserter.file_write(all_data,timestamp)
 
 
 

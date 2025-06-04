@@ -36,7 +36,8 @@ class GateioExchange(BaseExchange):
                         base_coin=item.get("currency_pair", "UNKNOWN").split('_')[0],
                         quote_coin=item.get("currency_pair", "UNKNOWN").split('_')[1]
                     )
-                    results.append(quote.to_dict())
+                    results.append(quote.to_list())
+        # print(len(results))
         return results
     
     async def get_perp_ticker(self,timestamp:float,symbolList:list | None = None) -> list | None:
@@ -63,5 +64,6 @@ class GateioExchange(BaseExchange):
                 base_coin=item.get("contract", "UNKNOWN").split('_')[0],
                 quote_coin=item.get("contract", "UNKNOWN").split('_')[1]
             )
-            results.append(quote.to_dict())
+            results.append(quote.to_list())
+        # print(len(results))
         return results

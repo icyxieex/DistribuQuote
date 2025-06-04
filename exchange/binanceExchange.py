@@ -38,7 +38,7 @@ class BinanceExchange(BaseExchange):
                 base_coin=item.get("symbol", "UNKNOWN").replace("USDT",""),
                 quote_coin="USDT"
             )
-            results.append(quote.to_dict())
+            results.append(quote.to_list())
         return results
 
     
@@ -66,5 +66,5 @@ class BinanceExchange(BaseExchange):
                 base_coin=item.get("symbol", "UNKNOWN").replace("USDT",""),
                 quote_coin="USDT"
             )
-            results.append(quote.to_dict())
+            results.append(quote.to_list())
         return results
