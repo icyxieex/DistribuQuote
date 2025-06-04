@@ -1,0 +1,108 @@
+import os
+import lzma
+import pickle
+from tool.common import generate_client_order_id
+from globalVar import LOGGER
+from db.clickhousConn import ClickHouseConn
+from datetime import datetime
+import time
+import traceback
+from model.quote import Quote
+import asyncio
+
+class TempFileInserter:
+    def __init__(self,upload_dir:str,clickhouse_conn:ClickHouseConn):
+        self.upload_dir = upload_dir
+        self.error_count = 0
+        self.inserted_rows = 0
+        self.status = 1
+        self.clickhouse_conn = clickhouse_conn
+        self.loop_task = None
+
+    def file_write(self,data:list,timestamp:int):
+        random_id = generate_client_order_id()
+        print(data)
+        final_path = os.path.join(self.upload_dir, f"{timestamp}_{random_id}.output.xz")
+        temp_path = final_path + ".tmp"
+
+        with lzma.open(temp_path, 'wb') as f:
+            pickle.dump(data, f, protocol=pickle.HIGHEST_PROTOCOL)
+
+        os.rename(temp_path, final_path)
+
+    def try_upload(self, max_total_rows=500000):
+        files = sorted(f for f in os.listdir(self.upload_dir) if f.endswith(".xz"))
+        if not files:
+            self.status = 0
+            print("No files to upload")
+            return
+
+        combined_data = []
+        files_to_delete = []
+
+        for file in files:
+            full_path = os.path.join(self.upload_dir, file)
+            try:
+                with lzma.open(full_path, "rb") as f:
+                    data = pickle.load(f)
+                    if isinstance(data, list):
+                        combined_data.extend(data)
+                        files_to_delete.append(full_path)
+
+                if len(combined_data) >= max_total_rows:
+                    break  # 达到最大行数提前上传
+            except Exception as e:
+                self.error_count += 1
+                if self.error_count >= 10:
+                    LOGGER.error(f"Failed to load {file}: {e}")
+                continue
+
+        if not combined_data:
+            return
+
+        retry_count = 0
+        max_retries = 5
+        while retry_count < max_retries:
+            try:
+                self.clickhouse_conn.insert(
+                    'quote',
+                    combined_data,
+                    column_names=Quote.key_to_list()
+                )
+                for path in files_to_delete:
+                    os.remove(path)
+                print(f"[{datetime.now()}] Uploaded {len(combined_data)} rows from {len(files_to_delete)} files")
+                self.inserted_rows = len(combined_data)
+                self.status = 0
+                self.error_count = 0
+                break
+            except Exception as e:
+                if "SESSION_IS_LOCKED" in str(e):
+                    retry_count += 1
+                    LOGGER.warning(f"Session locked, retrying {retry_count}/{max_retries}...")
+                    time.sleep(2 ** retry_count)  # Exponential backoff
+                else:
+                    self.error_count += 1
+                    if self.error_count >= 10:
+                        LOGGER.error(f"Insert failed: {e}")
+                        LOGGER.debug(traceback.format_exc())
+                    break
+    
+    def start(self):
+        self.loop_task = asyncio.create_task(self.loop())
+
+    def stop(self):
+        self.loop_task.cancel()
+
+    async def loop(self,interval:int=10):
+        while True:
+            self.status = 1
+            max_total_rows = 500000
+            start_time = time.time()
+            print('Starting new round...')
+            self.try_upload(max_total_rows)
+            end_time = time.time()
+            print(f"Upload time: {end_time - start_time:.2f} seconds. Round Finished.")
+            if self.status == 0 and self.inserted_rows <= max_total_rows:
+                await asyncio.sleep(interval)
+       

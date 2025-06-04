@@ -1,6 +1,8 @@
 import os
 import yaml
 from datetime import datetime, timezone, timedelta
+import random
+import string
 def create_file_if_not_exists(filepath):
     """
     检查文件是否存在，如果不存在则创建一个空文件。
@@ -49,3 +51,7 @@ def write_yaml_file(data, output_path):
         raise yaml.YAMLError(f"将数据序列化为 YAML 时发生错误: {e}")
     except Exception as e:
         raise Exception(f"写入文件时发生未知错误: {e}")
+
+def generate_client_order_id(length=15):
+    characters = string.ascii_letters + string.digits  # 包含字母和数字
+    return ''.join(random.choices(characters, k=length))

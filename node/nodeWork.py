@@ -5,11 +5,14 @@ import time
 import json
 from abc import ABC, abstractmethod
 from typing import Dict, List, Optional 
-from globalVar import LOGGER
+from globalVar import LOGGER,CONFIG
 from exchange.IExchange import IExchange
 from model import ExchangeTaskItem
 from tool.common import calculate_beijing_time
-
+from db.tempfile import TempFileInserter
+from db.clickhousConn import ClickHouseConn
+import os
+from globalVar import CONFIG
 
 class INodeWork(ABC):
     @abstractmethod
@@ -61,10 +64,23 @@ class NodeWork(INodeWork):
         self._listen_task: Optional[asyncio.Task] = None
         self._connection_manager_task: Optional[asyncio.Task] = None
 
+        # 数据写入服务
+        self.upload_dir = CONFIG.get_value('data_directory')
+        host = CONFIG.get_value('database.host')
+        port = CONFIG.get_value('database.port')
+        database = CONFIG.get_value('database.database')
+        user = CONFIG.get_value('database.username')
+        password = CONFIG.get_value('database.password')
+        if not os.path.exists(self.upload_dir):
+            os.makedirs(self.upload_dir)
+        self.clickhouse_conn = ClickHouseConn(host=host,port=port,database=database,user=user,password=password)
+        self.temp_file_inserter = TempFileInserter(upload_dir=self.upload_dir,clickhouse_conn=self.clickhouse_conn)
+        self.data_inserter_task = None
+
     def register_exchange(self, name: str, exchange: IExchange):
         self.exchanges[name] = exchange
 
-    async def distribute_ticker(self,timestamp:int, taskList: List[ExchangeTaskItem]):
+    async def distribute_ticker(self,timestamp:float, taskList: List[ExchangeTaskItem]):
         if not self.exchanges:
             return
 
@@ -88,12 +104,11 @@ class NodeWork(INodeWork):
                     )
         
         if all_exchange_tasks:
-            # 检查是否所有的任务都完成
-            results = await asyncio.gather(*all_exchange_tasks, return_exceptions=True)
-            print(results)
+            results = await asyncio.gather(*all_exchange_tasks)
+            results = [result for result in results if result is not None]
+            self.temp_file_inserter.file_write(results,timestamp)
 
-            beijing_time = calculate_beijing_time(timestamp // 1000)
-            LOGGER.info(f"Node '{self.node_name}, {self.node_ip}, {self.node_port}': 北京时间: {beijing_time}批次抓取数据完成")
+
 
 
     async def register_to_master(self) -> bool:
@@ -238,6 +253,13 @@ class NodeWork(INodeWork):
                 except asyncio.CancelledError: LOGGER.info(f"Node '{self.node_name}': 监听任务在关闭连接时被取消。")
                 self._listen_task = None
 
+            # 取消数据写入任务
+            if self.data_inserter_task and not self.data_inserter_task.done():
+                self.data_inserter_task.cancel()
+                try: await self.data_inserter_task
+                except asyncio.CancelledError: LOGGER.info(f"Node '{self.node_name}': 数据写入任务在关闭连接时被取消。")
+                self.data_inserter_task = None
+
             # 关闭WebSocket连接
             if self._websocket_connection and not self._websocket_connection.closed:
                 await self._websocket_connection.close()
@@ -308,12 +330,13 @@ class NodeWork(INodeWork):
             LOGGER.error(f"Node '{self.node_name}': 处理主节点消息时出错: {e}")
 
     
-    def start_connection_manager(self):
+    def start(self):
         """启动连接管理循环"""
         if self._connection_manager_task is None or self._connection_manager_task.done():
             try:
                 loop = asyncio.get_running_loop()
                 self._connection_manager_task = loop.create_task(self._manage_connection_loop())
+                self.data_inserter_task = self.temp_file_inserter.start()
                 LOGGER.info(f"Node '{self.node_name}': 自动连接管理任务已启动！！！")
             except RuntimeError:
                 LOGGER.error(f"Node '{self.node_name}': 无法启动连接管理任务，没有正在运行的事件循环。")
@@ -364,17 +387,17 @@ class NodeWork(INodeWork):
                 await asyncio.sleep(10)
 
     # 异步处理
-    async def _process_item_async(self, ex_instance: IExchange, timestamp:int, item: ExchangeTaskItem, ex_name: str):
+    async def _process_item_async(self, ex_instance: IExchange, timestamp:float, item: ExchangeTaskItem, ex_name: str):
         try:
             return await ex_instance.process_ticker_item(timestamp,item)
         except Exception as e:
             LOGGER.error(f"Node '{self.node_name}': (Async) 分发任务 {item.symbol} 到交易所 '{ex_name}' 时出错: {e}")
-            raise
+            return None
 
     # 同步处理
-    def _process_item_sync(self, ex_instance: IExchange, timestamp:int, item: ExchangeTaskItem, ex_name: str):
+    def _process_item_sync(self, ex_instance: IExchange, timestamp:float, item: ExchangeTaskItem, ex_name: str):
         try:
             return ex_instance.process_ticker_item(timestamp,item)
         except Exception as e:
             LOGGER.error(f"Node '{self.node_name}': (Sync) 分发任务 {item.symbol} 到交易所 '{ex_name}' 时出错: {e}")
-            raise
+            return None

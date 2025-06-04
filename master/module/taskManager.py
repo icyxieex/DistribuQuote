@@ -95,7 +95,6 @@ class TaskManager(ITaskManager):
         # 全量任务列表
         task_list = self.exchange_manager.get_task_list()
 
-
         node_task_list:List[DistributeTaskItem] = []
 
         # 根据交易所和类型
@@ -161,7 +160,7 @@ class TaskManager(ITaskManager):
                                 "action": "get_ticker_task",
                                 "payload": {
                                     "data": payload_list,
-                                    "timestamp": int(time.time() * 1000)
+                                    "timestamp": time.time(),
                                 }
                             }
                             send_coroutines.append(

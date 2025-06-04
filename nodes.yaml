@@ -1,16 +1,1 @@
-- name: test2_node
-  ip: 192.0.0.2
-  port: 8100
-  last_heartbeat: 1748593074.9837081
-  registered_at: 1748593072.9790933
-  exchanges:
-  - binance
-  is_connected: true
-- name: test_node
-  ip: 192.0.0.1
-  port: 8000
-  last_heartbeat: 1748593075.771602
-  registered_at: 1748593075.771602
-  exchanges:
-  - binance
-  is_connected: true
+[]

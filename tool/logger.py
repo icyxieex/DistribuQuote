@@ -1,6 +1,6 @@
 
 import logging
-from logging.handlers import RotatingFileHandler
+from logging.handlers import TimedRotatingFileHandler
 from threading import Lock
 from typing import Callable
 
@@ -31,10 +31,10 @@ class Logger(object):
     
     # 文件
     def _file_logger(self,log_path: str):
-        size_rotate_file = RotatingFileHandler(filename=log_path, maxBytes=1024*1024, backupCount=30)
-        size_rotate_file.setFormatter(logging.Formatter(self.formatter))
-        size_rotate_file.setLevel(logging.INFO)
-        return size_rotate_file
+        time_rotate_file = TimedRotatingFileHandler(filename=log_path, when='midnight', interval=1, backupCount=30, encoding='utf-8')
+        time_rotate_file.setFormatter(logging.Formatter(self.formatter))
+        time_rotate_file.setLevel(logging.INFO)
+        return time_rotate_file
     
     # 控制台
     def _console_logger(self):

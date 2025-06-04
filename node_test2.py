@@ -11,7 +11,7 @@ async def main():
         asyncSession = AsyncSession()
         binance = BinanceExchange(session=asyncSession)
         node.register_exchange("binance",binance)
-        node.start_connection_manager()
+        node.start()
         while True:
             await asyncio.sleep(3600) # 保持活动状态，或处理其他任务
     except KeyboardInterrupt:
