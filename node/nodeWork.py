@@ -8,7 +8,6 @@ from typing import Dict, List, Optional
 from globalVar import LOGGER,CONFIG
 from exchange.IExchange import IExchange
 from model import ExchangeTaskItem
-from tool.common import calculate_beijing_time
 from db.tempfile import TempFileInserter
 from db.clickhousConn import ClickHouseConn
 import os
@@ -116,8 +115,6 @@ class NodeWork(INodeWork):
                     if 0 in item or 'UNKNOWN' in item:
                         continue
                     all_data.append(item)
-
-            # print(len(all_data))
             self.temp_file_inserter.file_write(all_data,timestamp)
 
 
