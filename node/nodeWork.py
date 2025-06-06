@@ -115,6 +115,7 @@ class NodeWork(INodeWork):
                     if 0 in item or 'UNKNOWN' in item:
                         continue
                     all_data.append(item)
+
             self.temp_file_inserter.file_write(all_data,timestamp)
 
 
@@ -390,10 +391,10 @@ class NodeWork(INodeWork):
                 await self.close_connection() 
                 break 
             except Exception as e:
-                LOGGER.error(f"Node '{self.node_name}': 连接管理循环中发生意外错误: {e}。将在10秒后重试。")
+                LOGGER.error(f"Node '{self.node_name}': 连接管理循环中发生意外错误: {e}。将在5秒后重试。")
                 await self.close_connection() 
                 first_attempt_logged = True 
-                await asyncio.sleep(10)
+                await asyncio.sleep(5)
 
     # 异步处理
     async def _process_item_async(self, ex_instance: IExchange, timestamp:float, item: ExchangeTaskItem, ex_name: str):

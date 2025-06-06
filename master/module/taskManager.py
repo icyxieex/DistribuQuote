@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from model import ExchangeTaskItem,NodeInfoItem
-from typing import List,Dict,Optional
+from typing import List,Dict,Optional,Tuple
 
 from . import NodeManager,ExchangeManager
 
@@ -44,6 +44,12 @@ class TaskManager(ITaskManager):
 
         self._loop_task: Optional[asyncio.Task] = None # 用于存储后台循环任务
         self._shutdown_event = asyncio.Event() # 用于通知循环停止的事件
+
+        # 任务分发频率，每隔多少秒分发一次
+        self.distribution_frequency = 1
+
+        # 任务偏移度
+        self._task_offsets: Dict[Tuple[str, str], int] = {} # 用于跟踪分页任务的偏移量
 
     async def start(self) -> None:
         """
@@ -106,23 +112,65 @@ class TaskManager(ITaskManager):
                 continue
 
             if task.task_list is None:
-                if node_count == 1:
-                    node_task_list.append(DistributeTaskItem(exchange_node[0]["name"],task.exchange,task.product,None))
-                else:
+                if node_count > 1:
                     LOGGER.warning(f"无法在多个节点上分配{task.exchange}-{task.product}的全量任务,目前只分配给{exchange_node[0]['name']}，请检查节点配置")
-                    # 只分配一个节点
-                    node_task_list.append(DistributeTaskItem(exchange_node[0]["name"],task.exchange,task.product,None))
+                # 只分配一个节点
+                node_task_list.append(DistributeTaskItem(exchange_node[0]["name"],task.exchange,task.product,None))
             else:
-                # 根据count对task_list进行拆分
-                for i in range(node_count):
-                    # 拆分后的任务列表
-                    split_task_list = task.task_list[i::node_count]
-                    node_task_list.append(DistributeTaskItem(exchange_node[i]["name"],task.exchange,task.product,split_task_list))
-        
-        # 根据node_name进行分组
-        return self.group_by(node_task_list)
+                # 一秒内的限制
+                exchange_instance = self.exchange_manager.get_exchange_instance(task.exchange)
+                second_limit = 10
+                if exchange_instance is not None:
+                    second_limit = exchange_instance.second_limit
 
-    def group_by(self,node_task_list:List[DistributeTaskItem]) -> Dict[str,List[ExchangeTaskItem]]:
+                # 单个节点上一次任务的限制次数
+                task_limit = second_limit * self.distribution_frequency
+
+                if task_limit <= 0:
+                    LOGGER.error(f"限制的次数小于等于0，跳过任务分发")
+                    continue
+                
+                total_tasks = len(task.task_list)
+                if not total_tasks:
+                    continue
+
+                # 需要的最大节点数
+                required_nodes = (total_tasks + task_limit - 1) // task_limit
+                if node_count >= required_nodes:
+                    # 根据count对task_list进行拆分
+                    for i in range(node_count):
+                        # 拆分后的任务列表
+                        split_task_list = task.task_list[i::node_count]
+                        node_task_list.append(DistributeTaskItem(exchange_node[i]["name"],task.exchange,task.product,split_task_list))
+                else:
+                    # 节点数不足: 按偏移量分页分发任务
+                    task_key = (task.exchange, task.product)
+                    current_offset = self._task_offsets.get(task_key, 0)
+                    # 如果偏移量超过或等于任务总数，代表一轮分发完成，重置偏移量从头开始
+                    if current_offset >= total_tasks:
+                        current_offset = 0
+
+                    # 计算本轮次可分发的任务块
+                    chunk_size = node_count * task_limit
+                    tasks_for_this_round = task.task_list[current_offset : current_offset + chunk_size]
+                    print(f"exchange_name:{task.exchange},product:{task.product},tasks_for_this_round: {tasks_for_this_round}")
+
+                    # 更新下一次任务的起始偏移量
+                    self._task_offsets[task_key] = current_offset + len(tasks_for_this_round)
+                    
+                    if not tasks_for_this_round:
+                        continue
+                    
+                    # 将本轮次的任务块轮询分配给可用的节点
+                    for i in range(node_count):
+                        split_task_list = tasks_for_this_round[i::node_count]
+                        if split_task_list: # 避免分配空任务
+                            node_task_list.append(DistributeTaskItem(exchange_node[i]["name"],task.exchange,task.product,split_task_list))
+
+        # 根据node_name进行分组
+        return self.group_by_node(node_task_list)
+
+    def group_by_node(self,node_task_list:List[DistributeTaskItem]) -> Dict[str,List[ExchangeTaskItem]]:
         if not node_task_list:
             return {}
 
@@ -176,7 +224,7 @@ class TaskManager(ITaskManager):
                                 LOGGER.error(f"批量发送任务时发生错误: {res}")
                 
                 # 等待1秒，然后进行下一轮任务分发
-                await asyncio.sleep(1)
+                await asyncio.sleep(self.distribution_frequency)
 
             except asyncio.CancelledError:
                 LOGGER.info("任务分发循环已被取消。")

@@ -51,9 +51,10 @@ class IExchange(ABC):
 
 
 class BaseExchange(IExchange):
-    def __init__(self,session: ISession,timeout:float = 1.0):
+    def __init__(self,session: ISession,timeout:float = 1.0,second_limit:int = 10):
         self.session = session
         self.timeout = timeout
+        self.second_limit = second_limit
 
     async def get_spot_symbols(self) -> list[str] | None:
         raise NotImplementedError("get_spot_symbols is not implemented")

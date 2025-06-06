@@ -60,6 +60,13 @@ class ExchangeManager(IExchangeManager):
         """
         return self.task_list
 
+    def get_exchange_instance(self,name:str) -> IExchange:
+        """
+        根据名称获取交易所
+        """
+        return self.exchanges.get(name,None)
+
+
     async def _execute_and_format_task(self, ex_name: str, product: Any, individual_task_coro: Awaitable):
         """
         包装单个任务的执行结果
