@@ -51,10 +51,11 @@ class IExchange(ABC):
 
 
 class BaseExchange(IExchange):
-    def __init__(self,session: ISession):
+    def __init__(self,session: ISession,timeout:int=None,second_limit:int=None):
         self.session = session
-        self.timeout = CONFIG.get_value('exchange.timeout',1)
-        self.second_limit = CONFIG.get_value('exchange.second_limit',10)
+        self.timeout = timeout if timeout is not None else CONFIG.get_value('exchange.timeout', 1)
+        self.second_limit = second_limit if second_limit is not None else CONFIG.get_value('exchange.second_limit', 10)
+        self.quote_coins = ['USDT','USDC',"BTC","ETH"]
 
     async def get_spot_symbols(self) -> list[str] | None:
         raise NotImplementedError("get_spot_symbols is not implemented")
@@ -79,11 +80,15 @@ class BaseExchange(IExchange):
         return None
 
     def get_task_method(self) -> Dict[str,Callable]:
-        # 直接返回函数指针
-        return {
-            "spot":self.get_spot_symbols,
-            "perp":self.get_perp_symbols
-        }
+        # 返回被重写的函数指针
+        tasks = {}
+        if self.get_spot_symbols.__func__ is not BaseExchange.get_spot_symbols:
+            tasks["spot"] = self.get_spot_symbols
+        
+        if self.get_perp_symbols.__func__ is not BaseExchange.get_perp_symbols:
+            tasks["perp"] = self.get_perp_symbols
+            
+        return tasks
 
     async def with_timeout(self, coro, timeout):
         try:
@@ -94,3 +99,15 @@ class BaseExchange(IExchange):
         except Exception as e:
             LOGGER.warning(f"获取数据错误: {coro}, {e}")
             return None
+
+    def _split_symbol(self, symbol: str) -> tuple[str | None, str | None]:
+        """
+        根据self.quote_coins列表拆分交易对。
+        :param symbol: 交易对字符串，例如 "BTCUSDT"
+        :return: 一个元组 (base_coin, quote_coin)，例如 ("BTC", "USDT")。如果未找到匹配项，则返回 (None, None)。
+        """
+        for quote_coin in self.quote_coins:
+            if symbol.endswith(quote_coin):
+                base_coin = symbol[:-len(quote_coin)]
+                return base_coin, quote_coin
+        return None, None

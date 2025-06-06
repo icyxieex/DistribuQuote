@@ -5,7 +5,9 @@ from model.quote import Quote
 
 class GateioExchange(BaseExchange):
     def __init__(self,session:ISession):
-        super().__init__(session)
+        self.timeout = 1
+        self.second_limit = 10
+        super().__init__(session,timeout=self.timeout,second_limit=self.second_limit)
 
     async def get_spot_symbols(self) -> list[str]:
         return None
@@ -16,8 +18,6 @@ class GateioExchange(BaseExchange):
     async def get_spot_ticker(self,timestamp:float,symbolList:list | None = None) -> list | None:
         url = "https://api.gateio.ws/api/v4/spot/tickers"
         data = await self.session.get(url)
-        if data is None:
-            return None
         
         results = []
         if data:
@@ -45,8 +45,7 @@ class GateioExchange(BaseExchange):
         # 抓取数据
         url = f"https://api.gateio.ws/api/v4/futures/{settle}/tickers"
         data = await self.session.get(url)
-        if data is None:
-            return None
+
         results = []
         for item in data:
             if item.get("contract", "UNKNOWN").endswith('USDT') != True:

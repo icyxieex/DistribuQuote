@@ -7,28 +7,30 @@ from model.quote import Quote
 class BinanceExchange(BaseExchange):
     def __init__(self,session:ISession):
         self.timeout = 1
-        self.second_limit = 2
-        
+        self.second_limit = 10
         super().__init__(session,timeout=self.timeout,second_limit=self.second_limit)
         
 
     async def get_spot_symbols(self) -> list[str]:
-        return ["BTCUSDT","ETHUSDT","SOLUSDT","XRPUSDT","ADAUSDT","DOTUSDT","LINKUSDT","BCHUSDT","LTCUSDT","XLMUSDT","XMRUSDT"]
+        return None
     
     async def get_perp_symbols(self) -> list[str]:
-        return ["BTCUSDT","ETHUSDT","SOLUSDT","XRPUSDT","ADAUSDT","DOTUSDT","LINKUSDT","BCHUSDT","LTCUSDT","XLMUSDT","XMRUSDT"]
+        return None
 
     async def get_spot_ticker(self,timestamp:float,symbolList:list | None = None) -> list | None:
         url = "https://api.binance.com/api/v3/ticker/24hr"
-        task_list = [self.session.get(url,params={"symbol":symbol}) for symbol in symbolList]
-        data = await asyncio.gather(*task_list,return_exceptions=True)
-        if data is None:
-            return None
+        data = await self.session.get(url)
 
         results = []
         for item in data:
             if item.get("symbol", "UNKNOWN").endswith('USDT') != True:
                 continue
+
+            symbol = item.get("symbol", "UNKNOWN")
+            base_coin, quote_coin = self._split_symbol(symbol)
+            if not base_coin:
+                continue
+
             quote = Quote(
                 timestamp=timestamp,
                 exchange='binance',
@@ -39,8 +41,8 @@ class BinanceExchange(BaseExchange):
                 bid_size=float(item.get("bidQty", 0) or 0),
                 ask_price=float(item.get("askPrice", 0) or 0),
                 ask_size=float(item.get("askQty", 0) or 0),
-                base_coin=item.get("symbol", "UNKNOWN").replace("USDT",""),
-                quote_coin="USDT"
+                base_coin=base_coin,
+                quote_coin=quote_coin
             )
             results.append(quote.to_list())
         return results
@@ -49,12 +51,16 @@ class BinanceExchange(BaseExchange):
     async def get_perp_ticker(self,timestamp:float,symbolList:list | None = None) -> list | None:
         url = "https://fapi.binance.com/fapi/v1/ticker/bookTicker"
         # 根据symbol创建并发请求
-        tasks = [self.session.get(url,params={"symbol":symbol}) for symbol in symbolList]
-        data = await asyncio.gather(*tasks,return_exceptions=True)
+        data = await self.session.get(url)
   
         results = []
         for item in data:
             if item.get("symbol", "UNKNOWN").endswith('USDT') != True:
+                continue
+
+            symbol = item.get("symbol", "UNKNOWN")
+            base_coin, quote_coin = self._split_symbol(symbol)
+            if not base_coin:
                 continue
 
             quote = Quote(
@@ -67,8 +73,8 @@ class BinanceExchange(BaseExchange):
                 bid_size=float(item.get("bidQty", 0) or 0),
                 ask_price=float(item.get("askPrice", 0) or 0),
                 ask_size=float(item.get("askQty", 0) or 0),
-                base_coin=item.get("symbol", "UNKNOWN").replace("USDT",""),
-                quote_coin="USDT"
+                base_coin=base_coin,
+                quote_coin=quote_coin
             )
             results.append(quote.to_list())
         return results

@@ -1,0 +1,77 @@
+from exchange.IExchange import BaseExchange
+from tool.session.ISession import ISession
+from model.quote import Quote
+
+
+class BitgetExchange(BaseExchange):
+    def __init__(self,session:ISession):
+        self.timeout = 1
+        self.second_limit = 10
+        super().__init__(session,timeout=self.timeout,second_limit=self.second_limit)
+
+    async def get_spot_symbols(self) -> list[str]:
+        return None
+    
+    async def get_perp_symbols(self) -> list[str]:
+        return None
+
+    async def get_spot_ticker(self,timestamp:float,symbolList:list | None = None) -> list | None:
+        url = "https://api.bitget.com/api/v2/spot/market/tickers"
+        data = await self.session.get(url)
+        
+        results = []
+        if 'data' in data:
+            for item in data['data']:
+                if item.get("symbol", "UNKNOWN").endswith('USDT') != True:
+                    continue
+                symbol = item.get("symbol", "UNKNOWN")
+                base_coin, quote_coin = self._split_symbol(symbol)
+                if not base_coin:
+                    continue
+                quote = Quote(
+                    timestamp=timestamp,
+                    exchange='bitget',
+                    product=1,
+                    symbol=item.get("symbol", "UNKNOWN"),
+                    last_price=float(item.get("lastPr", 0) or 0),
+                    bid_price=float(item.get("bidPr", 0) or 0),
+                    bid_size=float(item.get("bidSz", 0) or 0),
+                    ask_price=float(item.get("askPr", 0) or 0),
+                    ask_size=float(item.get("askSz", 0) or 0),
+                    base_coin=base_coin,
+                    quote_coin=quote_coin
+                )
+                results.append(quote.to_list())
+        # print(len(results))
+        return results
+    
+    async def get_perp_ticker(self,timestamp:float,symbolList:list | None = None) -> list | None:
+        # 抓取数据
+        url = "https://api.bitget.com/api/v2/mix/market/tickers?productType=USDT-FUTURES"
+        data = await self.session.get(url)
+
+        results = []
+        if 'data' in data:
+            for item in data['data']:
+                if item.get("symbol", "UNKNOWN").endswith('USDT') != True:
+                    continue
+                symbol = item.get("symbol", "UNKNOWN")
+                base_coin, quote_coin = self._split_symbol(symbol)
+                if not base_coin:
+                    continue
+                quote = Quote(
+                    timestamp=timestamp,
+                    exchange='bitget',
+                    product=2,
+                    symbol=item.get("symbol", "UNKNOWN"),
+                    last_price=float(item.get("lastPr", 0) or 0),
+                    bid_price=float(item.get("bidPr", 0) or 0),
+                    bid_size=float(item.get("bidSz", 0) or 0),
+                    ask_price=float(item.get("askPr", 0) or 0),
+                    ask_size=float(item.get("askSz", 0) or 0),
+                    base_coin=item.get("symbol", "UNKNOWN").replace('USDT', ''),
+                    quote_coin='USDT'
+                )
+                results.append(quote.to_list())
+        # print(len(results))
+        return results
