@@ -4,13 +4,12 @@ from typing import List,Dict,Optional,Tuple
 
 from . import NodeManager,ExchangeManager
 
-from globalVar import LOGGER
+from globalVar import LOGGER,CONFIG
 import asyncio
 from aiohttp import web
 from collections import defaultdict
 from model import DistributeTaskItem
 import time
-
 
 
 # 任务管理器接口
@@ -39,14 +38,15 @@ class ITaskManager(ABC):
 
 class TaskManager(ITaskManager):
     def __init__(self,node_manager:NodeManager,exchange_manager:ExchangeManager):
+        # 配置
+        self.distribution_frequency = CONFIG.get_value('task_manager.distribution_frequency',1)
+        self.retry_task_interval = CONFIG.get_value('task_manager.retry_task_interval',5)
+
         self.node_manager = node_manager
         self.exchange_manager = exchange_manager
 
         self._loop_task: Optional[asyncio.Task] = None # 用于存储后台循环任务
         self._shutdown_event = asyncio.Event() # 用于通知循环停止的事件
-
-        # 任务分发频率，每隔多少秒分发一次
-        self.distribution_frequency = 1
 
         # 任务偏移度
         self._task_offsets: Dict[Tuple[str, str], int] = {} # 用于跟踪分页任务的偏移量
@@ -64,7 +64,6 @@ class TaskManager(ITaskManager):
         self._loop_task = asyncio.create_task(self._task_distribution_loop())
         LOGGER.info("任务管理器 (TaskManager) 已启动。")
         
-
     async def stop(self) -> None:
         """
         停止任务管理器。
@@ -93,7 +92,6 @@ class TaskManager(ITaskManager):
         
         self._loop_task = None
         LOGGER.info("任务管理器 (TaskManager) 已停止。")
-
 
     def split_task(self) -> Dict[str,List[ExchangeTaskItem]]:
         # 活动节点列表
@@ -153,7 +151,6 @@ class TaskManager(ITaskManager):
                     # 计算本轮次可分发的任务块
                     chunk_size = node_count * task_limit
                     tasks_for_this_round = task.task_list[current_offset : current_offset + chunk_size]
-                    print(f"exchange_name:{task.exchange},product:{task.product},tasks_for_this_round: {tasks_for_this_round}")
 
                     # 更新下一次任务的起始偏移量
                     self._task_offsets[task_key] = current_offset + len(tasks_for_this_round)
@@ -231,7 +228,7 @@ class TaskManager(ITaskManager):
                 break
             except Exception as e:
                 LOGGER.error(f"任务分发循环中发生意外错误: {e}", exc_info=True)
-                await asyncio.sleep(5) 
+                await asyncio.sleep(self.retry_task_interval) 
         LOGGER.info("任务分发循环已结束。")
 
     async def _send_message_to_node(self, ws: web.WebSocketResponse, message: Dict, node_name: str) -> None:

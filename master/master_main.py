@@ -1,12 +1,14 @@
 from master import Master
 import asyncio
-from globalVar import LOGGER
+from globalVar import LOGGER,CONFIG
 from exchange import BinanceExchange,GateioExchange
 from tool.session.asyncSession import AsyncSession
 
 async def main():
+    master_ip = CONFIG.get_value('master.ip')
+    master_port = CONFIG.get_value('master.port')
     # 示例用法:
-    master_server = Master(host="127.0.0.1", port=8000)
+    master_server = Master(host=master_ip, port=master_port)
     # 初始化交易所
     asyncSession = AsyncSession()
     gateio = GateioExchange(session=asyncSession)

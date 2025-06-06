@@ -4,7 +4,7 @@ import asyncio
 from typing import Awaitable, Any
 from tool.common import calculate_beijing_time
 import time
-from globalVar import LOGGER
+from globalVar import LOGGER,CONFIG
 from model import ExchangeTaskItem
 
 # 这里定义的是对外部的接口
@@ -40,6 +40,9 @@ class IExchangeManager(ABC):
 # 交易所管理器
 class ExchangeManager(IExchangeManager):
     def __init__(self):
+        # 配置
+        self.refresh_task_interval = CONFIG.get_value('exchange_manager.refresh_task_interval')
+        self.retry_task_interval = CONFIG.get_value('exchange_manager.retry_task_interval')
         # 交易所列表
         self.exchanges:dict[str,IExchange] = {}
         # 任务列表
@@ -65,7 +68,6 @@ class ExchangeManager(IExchangeManager):
         根据名称获取交易所
         """
         return self.exchanges.get(name,None)
-
 
     async def _execute_and_format_task(self, ex_name: str, product: Any, individual_task_coro: Awaitable):
         """
@@ -146,16 +148,16 @@ class ExchangeManager(IExchangeManager):
                 if success:
                     now_time = calculate_beijing_time(int(time.time()))
                     LOGGER.info(f"全量任务列表更新成功. {now_time}")
-                    await asyncio.sleep(60 * 10)
+                    await asyncio.sleep(self.refresh_task_interval)
                 else:
                     LOGGER.error("全量任务列表更新失败. 5秒后重试")
-                    await asyncio.sleep(5)  
+                    await asyncio.sleep(self.retry_task_interval)  
 
             except asyncio.CancelledError:
                 LOGGER.info("全量任务列表更新任务被取消")
                 break  
             except Exception as e:
                 LOGGER.error(f"全量任务列表更新任务发生异常: {e}", exc_info=True)
-                await asyncio.sleep(5)
+                await asyncio.sleep(self.retry_task_interval)
 
     

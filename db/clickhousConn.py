@@ -36,7 +36,6 @@ class ClickHouseConn:
         连接clickhouse
         """
         try:
-            print(self.host,self.port,self.database,self.user,self.password)
             self.client = Client(
                 host=self.host, 
                 port=self.port, 

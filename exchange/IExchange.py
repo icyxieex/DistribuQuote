@@ -4,7 +4,7 @@ from model import exchangeTaskItem
 from tool.session.ISession import ISession
 from typing import Dict,Callable
 import asyncio
-from globalVar import LOGGER
+from globalVar import LOGGER,CONFIG
 
 class IExchange(ABC):
     @abstractmethod
@@ -51,10 +51,10 @@ class IExchange(ABC):
 
 
 class BaseExchange(IExchange):
-    def __init__(self,session: ISession,timeout:float = 1.0,second_limit:int = 10):
+    def __init__(self,session: ISession):
         self.session = session
-        self.timeout = timeout
-        self.second_limit = second_limit
+        self.timeout = CONFIG.get_value('exchange.timeout',1)
+        self.second_limit = CONFIG.get_value('exchange.second_limit',10)
 
     async def get_spot_symbols(self) -> list[str] | None:
         raise NotImplementedError("get_spot_symbols is not implemented")
@@ -85,7 +85,7 @@ class BaseExchange(IExchange):
             "perp":self.get_perp_symbols
         }
 
-    async def with_timeout(self, coro, timeout=1.0):
+    async def with_timeout(self, coro, timeout):
         try:
             return await asyncio.wait_for(coro, timeout=timeout)
         except asyncio.TimeoutError:

@@ -6,8 +6,10 @@ from model.quote import Quote
 
 class BinanceExchange(BaseExchange):
     def __init__(self,session:ISession):
+        self.timeout = 1
         self.second_limit = 2
-        super().__init__(session,second_limit=self.second_limit)
+        
+        super().__init__(session,timeout=self.timeout,second_limit=self.second_limit)
         
 
     async def get_spot_symbols(self) -> list[str]:

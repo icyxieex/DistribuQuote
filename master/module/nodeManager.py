@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from typing import Dict, List, Any ,Optional
 from model import NodeInfoItem
 import asyncio
-from globalVar import LOGGER
+from globalVar import LOGGER,CONFIG
 import time
 from tool.common import write_yaml_file
 from aiohttp import web
@@ -39,6 +39,8 @@ class INodeManager(ABC):
     
 class NodeManager(INodeManager):
     def __init__(self):
+        # 配置
+        self.node_list_file = CONFIG.get_value('node_manager.node_list_file')
         # 节点实例
         self.nodes: Dict[str, NodeInfoItem] = {}
         self._lock = asyncio.Lock()
@@ -114,8 +116,8 @@ class NodeManager(INodeManager):
             return node_info
         return None
 
-    def save_nodes_to_yaml(self, file_path: str = "nodes.yaml"):
-        write_yaml_file(self.get_node_list(), file_path)
+    def save_nodes_to_yaml(self):
+        write_yaml_file(self.get_node_list(), file_path=self.node_list_file)
 
     async def close_all_connections_and_clear(self):
         async with self._lock:

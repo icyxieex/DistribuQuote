@@ -36,8 +36,6 @@ LOGGER = Logger().pub_logger(log_path=log_path , send_method=send_message)
 
 # LOGGER.error('配置文件初始化成功')
 
-# kafka队列
-
 
 
 

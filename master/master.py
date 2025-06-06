@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 from aiohttp import web, WSMsgType
 import json
 from exchange import IExchange
-from globalVar import LOGGER
+from globalVar import LOGGER,CONFIG
 
 # 服务模块
 from .module import NodeManager,ExchangeManager,TaskManager
@@ -32,12 +32,17 @@ class IMaster(ABC):
 # 主节点的实现,负责启动服务
 class Master(IMaster):
     def __init__(self,host:str = "0.0.0.0",port:int = 8080):
+        # 一些配置
+        # url接口
+        self.connect_url = CONFIG.get_value('master.connect_url')
+        self.send_heartbeat_interval = CONFIG.get_value('master.send_heartbeat_interval')
+
         self.host = host
         self.port = port
 
         self.app = web.Application()
         # 注册WebSocket路由
-        self.app.router.add_get('/node_comm', self.websocket_handler)
+        self.app.router.add_get(self.connect_url, self.websocket_handler)
         self._runner: Optional[web.AppRunner] = None
         self._site: Optional[web.TCPSite] = None
 
@@ -52,7 +57,7 @@ class Master(IMaster):
         """
         处理节点的WebSocket连接
         """
-        ws = web.WebSocketResponse(heartbeat=30.0) 
+        ws = web.WebSocketResponse(heartbeat=self.send_heartbeat_interval)
         await ws.prepare(request)
         LOGGER.info(f"WebSocket 连接已建立，来自 {request.remote}")
         node_name_for_this_connection: Optional[str] = None
@@ -129,7 +134,6 @@ class Master(IMaster):
                 await ws.close()
         return ws
 
-
     async def start(self):
         self._runner = web.AppRunner(self.app)
         await self._runner.setup()
@@ -141,7 +145,7 @@ class Master(IMaster):
         # 启动任务分发任务
         await self.task_manager.start()
     
-        LOGGER.info(f"WebSocket 服务可用地址 ws://{self.host}:{self.port}/node_comm")
+        LOGGER.info(f"WebSocket 服务可用地址 ws://{self.host}:{self.port}{self.connect_url}")
         LOGGER.info("Master 服务已启动。")
 
     async def stop(self):
