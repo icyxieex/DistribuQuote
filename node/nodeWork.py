@@ -116,7 +116,7 @@ class NodeWork(INodeWork):
                         continue
                     all_data.append(item)
 
-            self.temp_file_inserter.file_write(all_data,timestamp)
+            loop.run_in_executor(None,self.temp_file_inserter.file_write,all_data,timestamp)
 
 
 
