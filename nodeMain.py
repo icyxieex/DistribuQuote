@@ -33,8 +33,10 @@ async def main():
 
         # 创建日志
         log_session = SyncSession()
-        log_path = os.path.join(config.get_value('log_directory'),'log.log')
-        logger = Logger().pub_logger(log_path=log_path, config=config,session=log_session)
+        log_path = config.get_value('log_directory')
+        node_ip = get_public_ip()
+
+        logger = Logger(name=f'node_{node_ip}').pub_logger(log_path=log_path, config=config,session=log_session)
         
 
         # 数据库服务
@@ -97,7 +99,7 @@ async def main():
             temp_file_inserter=temp_file_inserter,
             logger=logger)
         
-        asyncSession = AsyncSession(logger=logger)
+        asyncSession = AsyncSession()
         gateio = GateioExchange(session=asyncSession,logger=logger)
         binance = BinanceExchange(session=asyncSession,logger=logger)
         bybit = BybitExchange(session=asyncSession,logger=logger)

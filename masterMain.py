@@ -20,8 +20,8 @@ async def main():
 
     # 创建日志
     log_session = SyncSession()
-    log_path = os.path.join(config.get_value('log_directory'),'log.log')
-    logger = Logger().pub_logger(log_path=log_path, config=config,session=log_session)
+    log_path = config.get_value('log_directory')
+    logger = Logger(name='master').pub_logger(log_path=log_path, config=config,session=log_session)
         
 
     # 节点管理器
@@ -67,13 +67,13 @@ async def main():
         host=master_ip,
         port=master_port)
     # 初始化交易所
-    asyncSession = AsyncSession(logger=logger)
-    gateio = GateioExchange(session=asyncSession)
-    binance = BinanceExchange(session=asyncSession)
-    bybit = BybitExchange(session=asyncSession)
-    bitget = BitgetExchange(session=asyncSession)
-    whitebit = WhitebitExchange(session=asyncSession)
-    okx = OkxExchange(session=asyncSession)
+    asyncSession = AsyncSession()
+    gateio = GateioExchange(session=asyncSession,logger=logger)
+    binance = BinanceExchange(session=asyncSession,logger=logger)
+    bybit = BybitExchange(session=asyncSession,logger=logger)
+    bitget = BitgetExchange(session=asyncSession,logger=logger)
+    whitebit = WhitebitExchange(session=asyncSession,logger=logger)
+    okx = OkxExchange(session=asyncSession,logger=logger)
     # 添加交易所
     master_server.add_exchange("gateio",gateio)
     master_server.add_exchange("binance",binance)

@@ -1,73 +1,99 @@
-
 import logging
 from logging.handlers import TimedRotatingFileHandler
-from typing import Callable
 import os
 from tool.config import YamlConfigReader
-from tool.session.syncSession import SyncSession
-from tool.notify import notify_feishu,notify_telegram
-class SocialMediaNotificationHandler(logging.Handler):
-    """
-    自定义日志处理器，在记录 error 级别的日志时触发飞书通知。
-    """
-    def __init__(self,config:YamlConfigReader,session:SyncSession):
-        super().__init__()
-        self.config = config
-        self.session = session
+from tool.session import ISession
+from tool.notify import TelegramHandler, FeishuHandler
+import colorlog
 
-    def emit(self, record):
-        try:
-            log_entry = self.format(record)  # 格式化日志消息
-            self.send_message(log_entry)
-        except Exception as e:
-            raise Exception(f"Failed to send Feishu notification: {e}")
-
-    def send_message(self,message:str):
-        if self.config.get_value('feishu_notify'):
-            notify_feishu(message, self.config.get_value('feishu_webhook_url'), self.session)
-        if self.config.get_value('telegram_notify'):
-            notify_telegram(message, self.config.get_value('telegram_token'), self.config.get_value('telegram_chat_id'), self.session)
-       
- 
 class Logger(object):
-    def __init__(self):
-        self.formatter = '%(asctime)s - %(filename)s - [line]:%(lineno)d - %(levelname)s - %(message)s'
- 
+    def __init__(self,name:str = 'default_logger'):
+        self.name = name
+        # 1. 为文件和通知创建普通的、无色的 Formatter
+        self.plain_formatter = logging.Formatter(
+            "[%(levelname)s] %(asctime)s | %(filename)s:%(lineno)d | %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S"
+        )
+        
+        # 2. 为控制台创建一套专业且美观的彩色 Formatter
+        self.colored_formatter = colorlog.ColoredFormatter(
+            (
+                '%(log_color)s[%(levelname)-8s]%(reset)s '
+                '%(light_black)s%(asctime)s%(reset)s | '
+                '%(cyan)s%(filename)s:%(lineno)d%(reset)s | '
+                '%(message_log_color)s%(message)s'
+            ),
+            datefmt="%Y-%m-%d %H:%M:%S",
+            log_colors={
+                'DEBUG':    'cyan',
+                'INFO':     'green',
+                'WARNING':  'yellow',
+                'ERROR':    'red',
+                'CRITICAL': 'bold_red,bg_white',
+            },
+            secondary_log_colors={
+                'message': {
+                    'ERROR':    'red',
+                    'CRITICAL': 'bold_red',
+                }
+            }
+        )
+
     def _create_logger(self):
-        _logger = logging.getLogger(__name__)
+        # 获取一个 logger 实例，但不立即设置 propagate=False
+        _logger = logging.getLogger(self.name) # 建议使用一个具体的名字
         _logger.setLevel(level=logging.INFO)
+        # 清除可能由其他库（如 uvicorn）添加的已有 handlers
+        if _logger.hasHandlers():
+            _logger.handlers.clear()
         return _logger
     
     # 文件
-    def _file_logger(self,log_path: str):
-        if not os.path.exists(log_path):
-            try:
-                with open(log_path, 'w', encoding='utf-8') as f:
-                    pass # 创建一个空文件
-            except Exception as e:
-                raise Exception(f"创建文件时发生未知错误 {log_path}: {e}")
+    def _file_logger(self, log_path: str):
+        log_path = os.path.join(log_path,f'{self.name}.log')
+        log_dir = os.path.dirname(log_path)
+        if not os.path.exists(log_dir):
+             os.makedirs(log_dir)
+
         time_rotate_file = TimedRotatingFileHandler(filename=log_path, when='midnight', interval=1, backupCount=30, encoding='utf-8')
-        time_rotate_file.setFormatter(logging.Formatter(self.formatter))
+        # 对文件处理器也使用彩色 Formatter
+        time_rotate_file.setFormatter(self.plain_formatter)
         time_rotate_file.setLevel(logging.INFO)
         return time_rotate_file
     
     # 控制台
     def _console_logger(self):
-        console_handler = logging.StreamHandler()
-        console_handler.setLevel(level=logging.INFO)
-        console_handler.setFormatter(logging.Formatter(self.formatter))
+        console_handler = colorlog.StreamHandler()
+        # 对控制台处理器使用彩色 Formatter
+        console_handler.setFormatter(self.colored_formatter)
         return console_handler
     
-    # 自定义控制器
-    def _custom_logger(self,config:YamlConfigReader,session:SyncSession):
-        custom_handler = SocialMediaNotificationHandler(config,session)
-        custom_handler.setLevel(level=logging.ERROR)
-        custom_handler.setFormatter(logging.Formatter(self.formatter))
-        return custom_handler
+    # 飞书
+    def _feishu_logger(self, webhook_url: str, session: ISession, level: int = logging.ERROR):
+        feishu_handler = FeishuHandler(webhook_url, session)
+        feishu_handler.setLevel(level=level)
+        feishu_handler.setFormatter(self.plain_formatter)
+        return feishu_handler
+    
+    # 电报
+    def _telegram_logger(self, bot_token: str, chat_id: str, session: ISession, level: int = logging.ERROR):
+        telegram_handler = TelegramHandler(bot_token, chat_id, session)
+        telegram_handler.setLevel(level=level)
+        telegram_handler.setFormatter(self.plain_formatter)
+        return telegram_handler
 
-    def pub_logger(self,log_path: str, config:YamlConfigReader,session:SyncSession):
+    def pub_logger(self, log_path: str, config: YamlConfigReader, session: ISession):
         logger = self._create_logger()
+        
+        # 添加我们自定义的 handlers
         logger.addHandler(self._file_logger(log_path))
         logger.addHandler(self._console_logger())
-        logger.addHandler(self._custom_logger(config,session))
+
+        if config.get_value('feishu_notify', fallback=False):
+            logger.addHandler(self._feishu_logger(config.get_value('feishu_webhook_url'), session))
+        if config.get_value('telegram_notify', fallback=False):
+            logger.addHandler(self._telegram_logger(config.get_value('telegram_token'), config.get_value('telegram_chat_id'), session))
+        
+        # 在所有 handlers 都添加完毕后，设置 propagate=False 防止日志向根 logger 传播导致重复输出
+        logger.propagate = False
         return logger

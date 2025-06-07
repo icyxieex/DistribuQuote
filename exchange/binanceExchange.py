@@ -1,7 +1,5 @@
 from exchange.IExchange import BaseExchange
 from tool.session.ISession import ISession
-import time
-import asyncio
 from model.quote import Quote
 from tool.logger import Logger
 

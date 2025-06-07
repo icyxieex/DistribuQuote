@@ -32,7 +32,7 @@ work_node:
 # 主节点配置
 master:
   ip: 127.0.0.1
-  port: 8000
+  port: 8001
   connect_url: /node_comm
   # 发送心跳时间
   send_heartbeat_interval: 30
