@@ -9,6 +9,7 @@ import traceback
 from model.quote import Quote
 import asyncio
 from tool.logger import Logger
+import threading
 
 class TempFileInserter:
     def __init__(self,logger:Logger,upload_dir:str,clickhouse_conn:ClickHouseConn):
@@ -19,6 +20,7 @@ class TempFileInserter:
         self.clickhouse_conn = clickhouse_conn
         self.loop_task = None
         self.logger = logger
+        self._lock = threading.Lock()
 
     def file_write(self,data:list,timestamp:int):
         random_id = generate_client_order_id()
@@ -90,10 +92,22 @@ class TempFileInserter:
                     break
     
     def start(self):
-        self.loop_task = asyncio.create_task(self.loop())
+        with self._lock:
+            if self.loop_task and not self.loop_task.done():
+                self.logger.warning("Upload loop is already running.")
+                return self.loop_task
+        
+            try:
+                self.loop_task = asyncio.create_task(self.loop())
+                self.logger.info("Uploader loop started.")
+                return self.loop_task
+            except RuntimeError as e:
+                self.logger.error(f"Failed to start uploader loop, no running event loop: {e}")
+                return None
 
     def stop(self):
-        self.loop_task.cancel()
+        if self.loop_task:
+            self.loop_task.cancel()
 
     async def loop(self,interval:int=10):
         while True:

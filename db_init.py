@@ -1,5 +1,8 @@
 from db.clickhousConn import ClickHouseConn
-
+from tool.config import YamlConfigReader
+import os
+from tool.logger import Logger
+from tool.session.syncSession import SyncSession
 
 # 创建数据库
 def create_database(clickhouse_conn: ClickHouseConn, database_name: str):
@@ -48,25 +51,50 @@ def query_table_row_count(clickhouse_conn: ClickHouseConn,table_name:str):
     return result
 
 
+
 def main():
+    # 获取配置文件
+    ROOT_PATH = os.path.dirname(os.path.abspath(__file__))
+    config_path = os.path.join(ROOT_PATH, "Config",'config.yaml')
+    # 全局配置文件
+    config = YamlConfigReader(config_path)
+
+    # 创建日志
+    log_session = SyncSession()
+    log_path = os.path.join(config.get_value('log_directory'),'log.log')
+    logger = Logger().pub_logger(log_path=log_path, config=config,session=log_session)
+    
+    
     # 获取clickhouse配置
-    clickhouse_host = CONFIG.get_value('database.host')
-    clickhouse_port = CONFIG.get_value('database.port')
-    clickhouse_database = CONFIG.get_value('database.database')
-    clickhouse_user = CONFIG.get_value('database.username')
-    clickhouse_password = CONFIG.get_value('database.password')
+    clickhouse_host = config.get_value('database.host')
+    clickhouse_port = config.get_value('database.port')
+    clickhouse_database = config.get_value('database.database')
+    clickhouse_user = config.get_value('database.username')
+    clickhouse_password = config.get_value('database.password')
+
+
 
 
     # 获取clickhouse配置
-    clickhouse_conn = ClickHouseConn(host=clickhouse_host, port=clickhouse_port, database=clickhouse_database, user=clickhouse_user, password=clickhouse_password)
+    clickhouse_conn = ClickHouseConn(
+        logger=logger,
+        host=clickhouse_host, 
+        port=clickhouse_port, 
+        database=clickhouse_database, 
+        user=clickhouse_user, 
+        password=clickhouse_password
+    )
     # create_database(clickhouse_conn,"crypto_test")
     # create_table(clickhouse_conn,"quote")
     # create_table(clickhouse_conn,"crypto_test.quote")
     # print(query_all_tables(clickhouse_conn))
     # print(query_table_columns(clickhouse_conn,"quote"))
-    print(query_table_row_count(clickhouse_conn,"quote"))
-    # 进行数据库查询
+    # print(query_table_row_count(clickhouse_conn,"quote"))
     
+    # 进行数据库查询
+    sql = f"SELECT * FROM quote WHERE exchange = 'okx' AND product = 'spot' AND symbol = 'BTCUSDT'"
+    result = clickhouse_conn.execute_query(sql)
+    print(result)
 
 
 if __name__ == "__main__":

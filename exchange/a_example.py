@@ -3,13 +3,13 @@ from tool.session.ISession import ISession
 import time
 import asyncio
 from model.quote import Quote
-
+from tool.logger import Logger
 # 示例交易所,请根据实际情况修改,
 class BinanceExchange(BaseExchange):
-    def __init__(self,session:ISession):
+    def __init__(self,session:ISession,logger:Logger):
         self.timeout = 1
         self.second_limit = 10
-        super().__init__(session,timeout=self.timeout,second_limit=self.second_limit)
+        super().__init__(session=session,logger=logger,timeout=self.timeout,second_limit=self.second_limit)
         
 
     async def get_spot_symbols(self) -> list[str]:

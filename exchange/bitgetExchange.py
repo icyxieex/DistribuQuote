@@ -1,13 +1,13 @@
 from exchange.IExchange import BaseExchange
 from tool.session.ISession import ISession
 from model.quote import Quote
-
+from tool.logger import Logger
 
 class BitgetExchange(BaseExchange):
-    def __init__(self,session:ISession):
+    def __init__(self,session:ISession,logger:Logger):
         self.timeout = 1
         self.second_limit = 10
-        super().__init__(session,timeout=self.timeout,second_limit=self.second_limit)
+        super().__init__(session=session,logger=logger,timeout=self.timeout,second_limit=self.second_limit)
 
     async def get_spot_symbols(self) -> list[str]:
         return None

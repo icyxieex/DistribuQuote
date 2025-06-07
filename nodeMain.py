@@ -62,7 +62,16 @@ async def main():
         # 节点服务
         node_list = node_config.get_value('node_list')
         # node_ip = get_public_ip()
-        node_ip = "47.79.43.25"
+        # node_ip = "47.74.18.207"
+        # node_ip = "47.79.43.25"
+        # node_ip = "47.79.88.204"
+        # node_ip = "47.79.93.243"
+        node_ip = "47.82.95.178"
+        # node_ip = "47.79.95.163"
+
+
+
+
         node_info = get_node_info(node_ip,node_list)
         if not node_info:
             logger.error(f"节点信息不存在: {node_ip}")
@@ -89,12 +98,12 @@ async def main():
             logger=logger)
         
         asyncSession = AsyncSession(logger=logger)
-        gateio = GateioExchange(session=asyncSession)
-        binance = BinanceExchange(session=asyncSession)
-        bybit = BybitExchange(session=asyncSession)
-        bitget = BitgetExchange(session=asyncSession)
-        whitebit = WhitebitExchange(session=asyncSession)
-        okx = OkxExchange(session=asyncSession)
+        gateio = GateioExchange(session=asyncSession,logger=logger)
+        binance = BinanceExchange(session=asyncSession,logger=logger)
+        bybit = BybitExchange(session=asyncSession,logger=logger)
+        bitget = BitgetExchange(session=asyncSession,logger=logger)
+        whitebit = WhitebitExchange(session=asyncSession,logger=logger)
+        okx = OkxExchange(session=asyncSession,logger=logger)
 
         node.register_exchange("binance",binance)
         node.register_exchange("bybit",bybit)

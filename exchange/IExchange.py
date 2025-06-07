@@ -4,7 +4,7 @@ from model import exchangeTaskItem
 from tool.session.ISession import ISession
 from typing import Dict,Callable
 import asyncio
-# from globalVar import LOGGER,CONFIG
+from tool.logger import Logger
 
 class IExchange(ABC):
     @abstractmethod
@@ -51,8 +51,9 @@ class IExchange(ABC):
 
 
 class BaseExchange(IExchange):
-    def __init__(self,session: ISession,timeout:int=None,second_limit:int=None):
+    def __init__(self,session: ISession,logger:Logger,timeout:int=None,second_limit:int=None):
         self.session = session
+        self.logger = logger
         self.timeout = timeout if timeout is not None else CONFIG.get_value('exchange.timeout', 1)
         self.second_limit = second_limit if second_limit is not None else CONFIG.get_value('exchange.second_limit', 10)
         self.quote_coins = ['USDT','USDC',"BTC","ETH"]
@@ -94,10 +95,10 @@ class BaseExchange(IExchange):
         try:
             return await asyncio.wait_for(coro, timeout=timeout)
         except asyncio.TimeoutError:
-            LOGGER.warning(f"获取数据超时: {timeout}")
+            self.logger.warning(f"获取数据超时: {timeout}")
             return None
         except Exception as e:
-            LOGGER.warning(f"获取数据错误: {coro}, {e}")
+            self.logger.warning(f"获取数据错误: {coro}, {e}")
             return None
 
     def _split_symbol(self, symbol: str) -> tuple[str | None, str | None]:
