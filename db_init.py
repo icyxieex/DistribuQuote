@@ -1,5 +1,4 @@
 from db.clickhousConn import ClickHouseConn
-from globalVar import CONFIG
 
 
 # 创建数据库
@@ -42,6 +41,12 @@ def query_table_columns(clickhouse_conn: ClickHouseConn,table_name:str):
     result = clickhouse_conn.execute_query(sql)
     return result
 
+# 查询表的行数
+def query_table_row_count(clickhouse_conn: ClickHouseConn,table_name:str):
+    sql = f"SELECT COUNT(*) FROM {table_name}"
+    result = clickhouse_conn.execute_query(sql)
+    return result
+
 
 def main():
     # 获取clickhouse配置
@@ -58,8 +63,8 @@ def main():
     # create_table(clickhouse_conn,"quote")
     # create_table(clickhouse_conn,"crypto_test.quote")
     # print(query_all_tables(clickhouse_conn))
-    print(query_table_columns(clickhouse_conn,"quote"))
-
+    # print(query_table_columns(clickhouse_conn,"quote"))
+    print(query_table_row_count(clickhouse_conn,"quote"))
     # 进行数据库查询
     
 

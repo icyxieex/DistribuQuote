@@ -1,13 +1,12 @@
 from clickhouse_driver import Client
 from typing import List, Dict, Any
-from globalVar import LOGGER
-
+from tool.logger import Logger
 class ClickHouseConn:
     """
     A Data Access Object (DAO) for interacting with ClickHouse,
     specifically designed to support batch insertions.
     """
-    def __init__(self, host: str = 'localhost', port: int = 9000, 
+    def __init__(self, logger:Logger,host: str = 'localhost', port: int = 9000, 
                  database: str = 'default', user: str | None = None, 
                  password: str | None = None, **kwargs):
         """
@@ -27,6 +26,7 @@ class ClickHouseConn:
         self.password = password
         self.client_settings = kwargs.pop('settings', {})
         self.additional_kwargs = kwargs
+        self.logger = logger
 
         self.client = None
         self._connect()
@@ -46,9 +46,9 @@ class ClickHouseConn:
                 **self.additional_kwargs
             )
             self.client.execute('SELECT 1')
-            LOGGER.info(f"成功连接到clickhouse server at {self.host}:{self.port}, database '{self.database}'.")
+            self.logger.info(f"成功连接到clickhouse server at {self.host}:{self.port}, database '{self.database}'.")
         except Exception as e:
-            LOGGER.error(f"连接clickhouse失败: {e}")
+            self.logger.error(f"连接clickhouse失败: {e}")
             raise
 
     def insert(self, table_name: str, data: List[Dict[str, Any]], 
@@ -76,10 +76,10 @@ class ClickHouseConn:
 
         try:
             result = self.client.execute(query, data, types_check=True)
-            LOGGER.info(f"成功写入{len(data)}行数据到{self.database}.{table_name}")
+            self.logger.info(f"成功写入{len(data)}行数据到{self.database}.{table_name}")
             return len(data) 
         except Exception as e:
-            LOGGER.error(f"Error during batch insert into '{self.database}.{table_name}': {e}")
+            self.logger.error(f"Error during batch insert into '{self.database}.{table_name}': {e}")
             raise
 
     def execute_query(self, query: str, params: dict | List | None = None, with_column_types: bool = False):
@@ -93,16 +93,16 @@ class ClickHouseConn:
             The query result, which varies based on the query type.
         """
         if not self.client:
-            LOGGER.info("Client not connected. Attempting to reconnect...")
+            self.logger.info("Client not connected. Attempting to reconnect...")
             self._connect()
         try:
             return self.client.execute(query, params=params, with_column_types=with_column_types)
         except Exception as e:
-            LOGGER.error(f"Error executing query '{query[:100]}...': {e}")
+            self.logger.error(f"Error executing query '{query[:100]}...': {e}")
             raise
 
     def close(self):
         """Closes the connection to the ClickHouse server."""
         if self.client:
             self.client.disconnect()
-            LOGGER.info("Disconnected from ClickHouse server.")
+            self.logger.info("Disconnected from ClickHouse server.")

@@ -1,0 +1,70 @@
+# 子节点配置文件
+node_list:
+  - node_name: "Tutu"
+    node_ip: "47.74.18.207"
+    node_port: 8080
+    local: "东京"
+    exchanges:
+      - "binance"
+
+  - node_name: "Tutu2"
+    node_ip: "47.79.43.25"
+    node_port: 8080
+    local: "东京"
+    exchanges:
+      - "bitget"
+  
+  - node_name: "Tutu3"
+    node_ip: "47.79.88.204"
+    node_port: 8080
+    local: "东京"
+    exchanges:
+      - "bybit"
+
+  - node_name: "Tutu4"
+    node_ip: "47.79.93.243"
+    node_port: 8080
+    local: "东京"
+    exchanges:
+      - "gateio"
+      
+  - node_name: "Tutu5"
+    node_ip: "47.82.95.178"
+    node_port: 8080
+    local: "东京"
+    exchanges:
+      - "okx"
+
+  - node_name: "Tutu6"
+    node_ip: "47.79.95.163"
+    node_port: 8080
+    local: "东京"
+    exchanges:
+      - "whitebit"
+
+  - node_name: "Tutu7"
+    node_ip: "47.79.34.6"
+    node_port: 8080
+    local: "东京"
+    exchanges:
+      - "binance"
+      - "bybit"
+      - "bitget"
+
+  - node_name: "Tutu8"
+    node_ip: "47.79.95.50"
+    node_port: 8080
+    local: "东京"
+    exchanges:
+      - "binance"
+      - "bybit"
+      - "bitget"
+
+  - node_name: "Tutu9"
+    node_ip: "47.79.94.49"
+    node_port: 8080
+    local: "东京"
+    exchanges:
+      - "binance"
+      - "bybit"
+      - "bitget"

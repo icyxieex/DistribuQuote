@@ -2,22 +2,23 @@ import os
 import lzma
 import pickle
 from tool.common import generate_client_order_id
-from globalVar import LOGGER
 from db.clickhousConn import ClickHouseConn
 from datetime import datetime
 import time
 import traceback
 from model.quote import Quote
 import asyncio
+from tool.logger import Logger
 
 class TempFileInserter:
-    def __init__(self,upload_dir:str,clickhouse_conn:ClickHouseConn):
+    def __init__(self,logger:Logger,upload_dir:str,clickhouse_conn:ClickHouseConn):
         self.upload_dir = upload_dir
         self.error_count = 0
         self.inserted_rows = 0
         self.status = 1
         self.clickhouse_conn = clickhouse_conn
         self.loop_task = None
+        self.logger = logger
 
     def file_write(self,data:list,timestamp:int):
         random_id = generate_client_order_id()
@@ -53,7 +54,7 @@ class TempFileInserter:
             except Exception as e:
                 self.error_count += 1
                 if self.error_count >= 10:
-                    LOGGER.error(f"Failed to load {file}: {e}")
+                    self.logger.error(f"Failed to load {file}: {e}")
                 continue
 
         if not combined_data:
@@ -79,13 +80,13 @@ class TempFileInserter:
             except Exception as e:
                 if "SESSION_IS_LOCKED" in str(e):
                     retry_count += 1
-                    LOGGER.warning(f"Session locked, retrying {retry_count}/{max_retries}...")
+                    self.logger.warning(f"Session locked, retrying {retry_count}/{max_retries}...")
                     time.sleep(2 ** retry_count)  # Exponential backoff
                 else:
                     self.error_count += 1
                     if self.error_count >= 10:
-                        LOGGER.error(f"Insert failed: {e}")
-                        LOGGER.debug(traceback.format_exc())
+                        self.logger.error(f"Insert failed: {e}")
+                        self.logger.debug(traceback.format_exc())
                     break
     
     def start(self):

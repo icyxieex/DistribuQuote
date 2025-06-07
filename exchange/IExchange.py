@@ -4,7 +4,7 @@ from model import exchangeTaskItem
 from tool.session.ISession import ISession
 from typing import Dict,Callable
 import asyncio
-from globalVar import LOGGER,CONFIG
+# from globalVar import LOGGER,CONFIG
 
 class IExchange(ABC):
     @abstractmethod

@@ -1,11 +1,7 @@
-# 节点配置文件
-nodes.yaml
-
 # ---> Python
 test.py
 test.yaml
 market/
-Config/config.yaml
 Data/
 Logs/
 Test/
@@ -16,7 +12,6 @@ ssh_key
 reload
 stop
 *_auto.yaml
-Config/*.yaml
 Config/auto_run_config/
 # Byte-compiled / optimized / DLL files
 __pycache__/

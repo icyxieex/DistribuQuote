@@ -4,9 +4,8 @@ import asyncio
 from typing import Awaitable, Any
 from tool.common import calculate_beijing_time
 import time
-from globalVar import LOGGER,CONFIG
 from model import ExchangeTaskItem
-
+from tool.logger import Logger
 # 这里定义的是对外部的接口
 class IExchangeManager(ABC):
     @abstractmethod
@@ -39,10 +38,16 @@ class IExchangeManager(ABC):
 
 # 交易所管理器
 class ExchangeManager(IExchangeManager):
-    def __init__(self):
+    def __init__(self,
+        logger:Logger,
+        refresh_task_interval:int,
+        retry_task_interval:int):
+        
+        # 日志
+        self.logger = logger
         # 配置
-        self.refresh_task_interval = CONFIG.get_value('exchange_manager.refresh_task_interval')
-        self.retry_task_interval = CONFIG.get_value('exchange_manager.retry_task_interval')
+        self.refresh_task_interval = refresh_task_interval
+        self.retry_task_interval = retry_task_interval
         # 交易所列表
         self.exchanges:dict[str,IExchange] = {}
         # 任务列表
@@ -104,7 +109,7 @@ class ExchangeManager(IExchangeManager):
                 )
 
         if not all_exchange_tasks:
-            LOGGER.warning("交易所列表为空")
+            self.logger.warning("交易所列表为空")
             return True
 
         results = await asyncio.gather(*all_exchange_tasks)
@@ -140,24 +145,24 @@ class ExchangeManager(IExchangeManager):
         如果 generate_task_list 成功 (返回 True)，则 10 分钟后重试。
         如果 generate_task_list 失败 (返回 False)，则 5 秒后重试。
         """
-        LOGGER.info("启动全量任务列表更新任务")
+        self.logger.info("启动全量任务列表更新任务")
         while True:
             try:
                 success = await self.generate_task_list()
 
                 if success:
                     now_time = calculate_beijing_time(int(time.time()))
-                    LOGGER.info(f"全量任务列表更新成功. {now_time}")
+                    self.logger.info(f"全量任务列表更新成功. {now_time}")
                     await asyncio.sleep(self.refresh_task_interval)
                 else:
-                    LOGGER.error("全量任务列表更新失败. 5秒后重试")
+                    self.logger.error("全量任务列表更新失败. 5秒后重试")
                     await asyncio.sleep(self.retry_task_interval)  
 
             except asyncio.CancelledError:
-                LOGGER.info("全量任务列表更新任务被取消")
+                self.logger.info("全量任务列表更新任务被取消")
                 break  
             except Exception as e:
-                LOGGER.error(f"全量任务列表更新任务发生异常: {e}", exc_info=True)
+                self.logger.error(f"全量任务列表更新任务发生异常: {e}", exc_info=True)
                 await asyncio.sleep(self.retry_task_interval)
 
     

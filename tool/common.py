@@ -3,6 +3,7 @@ import yaml
 from datetime import datetime, timezone, timedelta
 import random
 import string
+import requests
 def create_file_if_not_exists(filepath):
     """
     检查文件是否存在，如果不存在则创建一个空文件。
@@ -55,3 +56,11 @@ def write_yaml_file(data, output_path):
 def generate_client_order_id(length=15):
     characters = string.ascii_letters + string.digits  # 包含字母和数字
     return ''.join(random.choices(characters, k=length))
+
+def get_public_ip():
+    try:
+        response = requests.get('https://api.ipify.org?format=json', timeout=5)
+        ip = response.json()['ip']
+        return ip
+    except Exception as e:
+        return f"Error: {e}"

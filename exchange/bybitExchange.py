@@ -55,5 +55,6 @@ class BybitExchange(BaseExchange):
                     base_coin=base_coin,
                     quote_coin=quote_coin
                 )
+                print(quote.to_list())
                 results.append(quote.to_list())
         return results

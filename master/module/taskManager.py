@@ -4,12 +4,12 @@ from typing import List,Dict,Optional,Tuple
 
 from . import NodeManager,ExchangeManager
 
-from globalVar import LOGGER,CONFIG
 import asyncio
 from aiohttp import web
 from collections import defaultdict
 from model import DistributeTaskItem
 import time
+from tool.logger import Logger
 
 
 # 任务管理器接口
@@ -37,10 +37,17 @@ class ITaskManager(ABC):
         pass
 
 class TaskManager(ITaskManager):
-    def __init__(self,node_manager:NodeManager,exchange_manager:ExchangeManager):
+    def __init__(self,
+        logger:Logger,
+        node_manager:NodeManager,
+        exchange_manager:ExchangeManager,
+        distribution_frequency:int,
+        retry_task_interval:int):
+        # 日志
+        self.logger = logger
         # 配置
-        self.distribution_frequency = CONFIG.get_value('task_manager.distribution_frequency',1)
-        self.retry_task_interval = CONFIG.get_value('task_manager.retry_task_interval',5)
+        self.distribution_frequency = distribution_frequency
+        self.retry_task_interval = retry_task_interval
 
         self.node_manager = node_manager
         self.exchange_manager = exchange_manager
@@ -57,19 +64,19 @@ class TaskManager(ITaskManager):
         每秒调用 split_task，并并发地将任务发送到对应的节点WebSocket。
         """
         if self._loop_task and not self._loop_task.done():
-            LOGGER.warning("任务管理器 (TaskManager) 的循环任务已经在运行中。")
+            self.logger.warning("任务管理器 (TaskManager) 的循环任务已经在运行中。")
             return
 
         self._shutdown_event.clear() # 清除事件，允许循环运行
         self._loop_task = asyncio.create_task(self._task_distribution_loop())
-        LOGGER.info("任务管理器 (TaskManager) 已启动。")
+        self.logger.info("任务管理器 (TaskManager) 已启动。")
         
     async def stop(self) -> None:
         """
         停止任务管理器。
         """
         if not self._loop_task or self._loop_task.done():
-            LOGGER.info("任务管理器 (TaskManager) 的循环任务未运行或已停止。")
+            self.logger.info("任务管理器 (TaskManager) 的循环任务未运行或已停止。")
             return
 
         self._shutdown_event.set() # 发送信号，通知循环停止
@@ -78,20 +85,20 @@ class TaskManager(ITaskManager):
             # 给一点时间让循环通过事件正常停止
             await asyncio.wait_for(self._loop_task, timeout=5.0)
         except asyncio.TimeoutError:
-            LOGGER.warning("任务管理器 (TaskManager) 循环任务未能及时通过事件停止，正在取消任务。")
+            self.logger.warning("任务管理器 (TaskManager) 循环任务未能及时通过事件停止，正在取消任务。")
             self._loop_task.cancel()
         except asyncio.CancelledError:
-            LOGGER.info("任务管理器 (TaskManager) 循环任务在停止过程中已被取消。")
+            self.logger.info("任务管理器 (TaskManager) 循环任务在停止过程中已被取消。")
             
         try:
             await self._loop_task
         except asyncio.CancelledError:
-            LOGGER.info("任务管理器 (TaskManager) 循环任务已成功取消。")
+            self.logger.info("任务管理器 (TaskManager) 循环任务已成功取消。")
         except Exception as e:
-            LOGGER.error(f"任务管理器 (TaskManager) 循环任务关闭期间发生错误: {e}", exc_info=True)
+            self.logger.error(f"任务管理器 (TaskManager) 循环任务关闭期间发生错误: {e}", exc_info=True)
         
         self._loop_task = None
-        LOGGER.info("任务管理器 (TaskManager) 已停止。")
+        self.logger.info("任务管理器 (TaskManager) 已停止。")
 
     def split_task(self) -> Dict[str,List[ExchangeTaskItem]]:
         # 活动节点列表
@@ -106,12 +113,12 @@ class TaskManager(ITaskManager):
             exchange_node = list(filter(lambda x: task.exchange in x["exchanges"], alive_node_list))
             node_count = len(exchange_node)
             if node_count == 0:
-                LOGGER.warning(f"{task.exchange}-{task.product},目前没有可用的节点")
+                self.logger.warning(f"{task.exchange}-{task.product},目前没有可用的节点")
                 continue
 
             if task.task_list is None:
                 if node_count > 1:
-                    LOGGER.warning(f"无法在多个节点上分配{task.exchange}-{task.product}的全量任务,目前只分配给{exchange_node[0]['name']}，请检查节点配置")
+                    self.logger.warning(f"无法在多个节点上分配{task.exchange}-{task.product}的全量任务,目前只分配给{exchange_node[0]['name']}，请检查节点配置")
                 # 只分配一个节点
                 node_task_list.append(DistributeTaskItem(exchange_node[0]["name"],task.exchange,task.product,None))
             else:
@@ -125,7 +132,7 @@ class TaskManager(ITaskManager):
                 task_limit = second_limit * self.distribution_frequency
 
                 if task_limit <= 0:
-                    LOGGER.error(f"限制的次数小于等于0，跳过任务分发")
+                    self.logger.error(f"限制的次数小于等于0，跳过任务分发")
                     continue
                 
                 total_tasks = len(task.task_list)
@@ -187,13 +194,13 @@ class TaskManager(ITaskManager):
     
     async def _task_distribution_loop(self) -> None:
         """后台任务分发循环。"""
-        LOGGER.info("任务分发循环已启动。")
+        self.logger.info("任务分发循环已启动。")
         while not self._shutdown_event.is_set(): # 只要未收到停止信号就继续循环
             try:
                 tasks_by_node: Dict[str, List[DistributeTaskItem]] = self.split_task()
 
                 if not tasks_by_node:
-                    LOGGER.debug("本轮任务分发：没有需要分发的任务。")
+                    self.logger.debug("本轮任务分发：没有需要分发的任务。")
                 else:
                     send_coroutines = []
                     for node_name, tasks_for_node in tasks_by_node.items():
@@ -212,31 +219,31 @@ class TaskManager(ITaskManager):
                                 self._send_message_to_node(node_info_item.ws, message_to_send, node_name)
                             )
                         else:
-                            LOGGER.warning(f"节点 '{node_name}' 未找到，或其 WebSocket 连接不可用/已关闭。跳过此节点的任务分发。")
+                            self.logger.warning(f"节点 '{node_name}' 未找到，或其 WebSocket 连接不可用/已关闭。跳过此节点的任务分发。")
                     
                     if send_coroutines:
                         results = await asyncio.gather(*send_coroutines, return_exceptions=True)
                         for res in results:
                             if isinstance(res, Exception):
-                                LOGGER.error(f"批量发送任务时发生错误: {res}")
+                                self.logger.error(f"批量发送任务时发生错误: {res}")
                 
                 # 等待1秒，然后进行下一轮任务分发
                 await asyncio.sleep(self.distribution_frequency)
 
             except asyncio.CancelledError:
-                LOGGER.info("任务分发循环已被取消。")
+                self.logger.info("任务分发循环已被取消。")
                 break
             except Exception as e:
-                LOGGER.error(f"任务分发循环中发生意外错误: {e}", exc_info=True)
+                self.logger.error(f"任务分发循环中发生意外错误: {e}", exc_info=True)
                 await asyncio.sleep(self.retry_task_interval) 
-        LOGGER.info("任务分发循环已结束。")
+        self.logger.info("任务分发循环已结束。")
 
     async def _send_message_to_node(self, ws: web.WebSocketResponse, message: Dict, node_name: str) -> None:
         """辅助函数：向节点的WebSocket发送JSON消息。"""
         try:
             await ws.send_json(message)
         except Exception as e:
-            LOGGER.error(f"向节点 '{node_name}' 发送消息失败: {e}", exc_info=True)
+            self.logger.error(f"向节点 '{node_name}' 发送消息失败: {e}", exc_info=True)
             raise
 
 
