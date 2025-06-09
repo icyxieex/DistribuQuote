@@ -47,6 +47,7 @@ node_list:
     node_port: 8080
     local: "东京"
     exchanges:
+      - "binance"
 
 
   - node_name: "Tutu8"
@@ -54,8 +55,6 @@ node_list:
     node_port: 8080
     local: "东京"
     exchanges:
-      - "binance"
-
 
   - node_name: "Tutu9"
     node_ip: "47.79.94.49"
