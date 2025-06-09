@@ -31,7 +31,7 @@ node_list:
   - node_name: "Tutu5"
     node_ip: "47.82.95.178"
     node_port: 8080
-    local: "东京"
+    local: "香港"
     exchanges:
       - "okx"
 
@@ -47,24 +47,18 @@ node_list:
     node_port: 8080
     local: "东京"
     exchanges:
-      - "binance"
-      - "bybit"
-      - "bitget"
+
 
   - node_name: "Tutu8"
     node_ip: "47.79.95.50"
     node_port: 8080
     local: "东京"
     exchanges:
-      - "binance"
-      - "bybit"
-      - "bitget"
+
 
   - node_name: "Tutu9"
     node_ip: "47.79.94.49"
     node_port: 8080
     local: "东京"
     exchanges:
-      - "binance"
-      - "bybit"
-      - "bitget"
+    

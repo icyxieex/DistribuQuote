@@ -65,12 +65,12 @@ async def main():
 
         # 节点服务
         node_list = node_config.get_value('node_list')
-        # node_ip = get_public_ip()
+        node_ip = get_public_ip()
         # node_ip = "47.74.18.207"
         # node_ip = "47.79.43.25"
         # node_ip = "47.79.88.204"
         # node_ip = "47.79.93.243"
-        node_ip = "47.82.95.178"
+        # node_ip = "47.82.95.178"
         # node_ip = "47.79.95.163"
 
 
