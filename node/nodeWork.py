@@ -295,7 +295,6 @@ class NodeWork(INodeWork):
                     break 
 
                 msg = await self._websocket_connection.receive()
-                print(msg)
 
                 if msg is None: 
                     continue
