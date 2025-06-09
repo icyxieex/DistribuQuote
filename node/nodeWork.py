@@ -123,6 +123,9 @@ class NodeWork(INodeWork):
                         continue
                     all_data.append(item)
 
+            if len(all_data) == 0:
+                return
+        
             loop.run_in_executor(None,self.temp_file_inserter.file_write,all_data,timestamp)
 
     async def register_to_master(self) -> bool:

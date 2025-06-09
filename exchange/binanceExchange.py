@@ -67,7 +67,7 @@ class BinanceExchange(BaseExchange):
                 exchange='binance',
                 product=2,
                 symbol=item.get("symbol", "UNKNOWN"),
-                last_price=float(item.get("lastPrice", 0) or 0),
+                last_price=float(item.get("lastPrice", 0) or 0.1),
                 bid_price=float(item.get("bidPrice", 0) or 0),
                 bid_size=float(item.get("bidQty", 0) or 0),
                 ask_price=float(item.get("askPrice", 0) or 0),

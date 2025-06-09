@@ -40,14 +40,14 @@ class WhitebitExchange(BaseExchange):
                     symbol=symbol,
                     last_price=float(item.get("lastPrice", 0) or 0),
                     bid_price=float(item.get("highestBid", 0) or 0),
-                    bid_size=float(item.get("bidSize", 0) or 0),
+                    bid_size=float(item.get("bidSize", 0) or 0.1),
                     ask_price=float(item.get("lowestAsk", 0) or 0),
-                    ask_size=float(item.get("askSize", 0) or 0),
+                    ask_size=float(item.get("askSize", 0) or 0.1),
                     base_coin=base_coin,
                     quote_coin=quote_coin
                 )
                 results.append(quote.to_list())
-        # print(len(results))
+        print(results)
         return results
 
     def _split_symbol(self, symbol: str) -> tuple[str | None, str | None]:

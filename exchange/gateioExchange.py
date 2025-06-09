@@ -30,9 +30,9 @@ class GateioExchange(BaseExchange):
                         symbol=item.get("currency_pair", "UNKNOWN").replace('_', ''),
                         last_price=float(item.get("last", 0) or 0),
                         bid_price=float(item.get("highest_bid", 0) or 0),
-                        bid_size=float(item.get("highest_size", 0) or 0),
+                        bid_size=float(item.get("highest_size", 0) or 0.1),
                         ask_price=float(item.get("lowest_ask", 0) or 0),
-                        ask_size=float(item.get("lowest_size", 0) or 0),
+                        ask_size=float(item.get("lowest_size", 0) or 0.1),
                         base_coin=item.get("currency_pair", "UNKNOWN").split('_')[0],
                         quote_coin=item.get("currency_pair", "UNKNOWN").split('_')[1]
                     )
@@ -57,9 +57,9 @@ class GateioExchange(BaseExchange):
                 symbol=item.get("contract", "UNKNOWN").replace('_', ''),
                 last_price=float(item.get("last", 0) or 0),
                 bid_price=float(item.get("highest_bid", 0) or 0),
-                bid_size=float(item.get("highest_size", 0) or 0),
+                bid_size=float(item.get("highest_size", 0) or 0.1),
                 ask_price=float(item.get("lowest_ask", 0) or 0),
-                ask_size=float(item.get("lowest_size", 0) or 0),
+                ask_size=float(item.get("lowest_size", 0) or 0.1),
                 base_coin=item.get("contract", "UNKNOWN").split('_')[0],
                 quote_coin=item.get("contract", "UNKNOWN").split('_')[1]
             )
