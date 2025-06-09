@@ -1,8 +1,1 @@
-- name: Tutu2
-  ip: 47.79.43.25
-  port: 8080
-  last_heartbeat: 1749443320.9981155
-  registered_at: 1749443320.9981155
-  exchanges:
-  - bitget
-  is_connected: true
+[]
