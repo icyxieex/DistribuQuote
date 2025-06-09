@@ -2,7 +2,7 @@
 ### Replace Name with config.yaml after you have finished your config
 #######
 
-feishu_notify: True
+feishu_notify: False
 feishu_webhook_url: feishu_webhook_url
 
 telegram_notify: True
