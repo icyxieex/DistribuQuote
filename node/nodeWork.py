@@ -208,7 +208,7 @@ class NodeWork(INodeWork):
             session = await self._get_session()
             try:
                 self._websocket_connection = await session.ws_connect(
-                    self.master_websocket_url, 
+                    self.master_websocket_url,
                     heartbeat=self.send_heartbeat_interval
                 )
                 self._is_registered = False
@@ -347,8 +347,6 @@ class NodeWork(INodeWork):
                 loop = asyncio.get_running_loop()
                 # 连接管理循环
                 self._connection_manager_task = loop.create_task(self._manage_connection_loop())
-                # 数据写入任务
-                self.data_inserter_task = self.temp_file_inserter.start()
                 self.logger.info(f"Node '{self.node_name}': 自动连接管理任务已启动！！！")
             except RuntimeError:
                 self.logger.error(f"Node '{self.node_name}': 无法启动连接管理任务，没有正在运行的事件循环。")
@@ -370,9 +368,12 @@ class NodeWork(INodeWork):
                 
                 self.logger.info(f"Node '{self.node_name}': 已成功注册到主节点。")
 
-                # 步骤 2: 创建并运行监听和心跳任务
                 self._listen_task = asyncio.create_task(self._listen_to_master())
                 self._heartbeat_task = asyncio.create_task(self._periodic_heartbeat())
+
+                if self.data_inserter_task is None or self.data_inserter_task.done():
+                    self.data_inserter_task = self.temp_file_inserter.start()
+
                 
                 if self._listen_task and self._heartbeat_task:
                     await asyncio.gather(self._listen_task, self._heartbeat_task, return_exceptions=True)
