@@ -1,0 +1,6 @@
+aiohttp==3.11.18
+clickhouse_driver==0.2.9
+colorlog==6.9.0
+kafka_python==2.2.10
+PyYAML==6.0.2
+Requests==2.32.3
