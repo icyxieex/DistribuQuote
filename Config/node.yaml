@@ -1,11 +1,11 @@
 # 子节点配置文件
 node_list:
-  - node_name: "Tutu"
-    node_ip: "47.74.18.207"
-    node_port: 8080
-    local: "东京"
-    exchanges:
-      - "binance"
+  # - node_name: "Tutu"
+  #   node_ip: "47.74.18.207"
+  #   node_port: 8080
+  #   local: "东京"
+  #   exchanges:
+  #     - "binance"
 
   - node_name: "Tutu2"
     node_ip: "47.79.43.25"
@@ -54,6 +54,7 @@ node_list:
     node_port: 8080
     local: "东京"
     exchanges:
+      - "binance"
 
 
   - node_name: "Tutu9"
@@ -61,4 +62,4 @@ node_list:
     node_port: 8080
     local: "东京"
     exchanges:
-    
+

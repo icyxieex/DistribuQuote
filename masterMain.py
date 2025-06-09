@@ -52,7 +52,8 @@ async def main():
 
 
 
-    master_ip = config.get_value('master.ip')
+    # master_ip = config.get_value('master.ip')
+    master_ip = "0.0.0.0"
     master_port = config.get_value('master.port')
     connect_url = config.get_value('master.connect_url')
     send_heartbeat_interval = config.get_value('master.send_heartbeat_interval')
