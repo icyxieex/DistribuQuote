@@ -46,6 +46,7 @@ async def main():
         database = config.get_value('database.database')
         user = config.get_value('database.username')
         password = config.get_value('database.password')
+        table_name = config.get_value('database.table_name')
 
         if not os.path.exists(upload_dir):
             os.makedirs(upload_dir)
@@ -59,7 +60,8 @@ async def main():
         temp_file_inserter = TempFileInserter(
             logger=logger,
             upload_dir=upload_dir,
-            clickhouse_conn=clickhouse_conn)
+            clickhouse_conn=clickhouse_conn,
+            table_name=table_name)
 
         # 节点服务
         node_list = node_config.get_value('node_list')

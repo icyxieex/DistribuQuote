@@ -61,7 +61,7 @@ def main():
 
     # 创建日志
     log_session = SyncSession()
-    log_path = os.path.join(config.get_value('log_directory'),'log.log')
+    log_path = config.get_value('log_directory')
     logger = Logger().pub_logger(log_path=log_path, config=config,session=log_session)
     
     
@@ -71,9 +71,6 @@ def main():
     clickhouse_database = config.get_value('database.database')
     clickhouse_user = config.get_value('database.username')
     clickhouse_password = config.get_value('database.password')
-
-
-
 
     # 获取clickhouse配置
     clickhouse_conn = ClickHouseConn(
@@ -85,16 +82,16 @@ def main():
         password=clickhouse_password
     )
     # create_database(clickhouse_conn,"crypto_test")
-    # create_table(clickhouse_conn,"quote")
+    # create_table(clickhouse_conn,"ticker_quotes")
     # create_table(clickhouse_conn,"crypto_test.quote")
-    # print(query_all_tables(clickhouse_conn))
+    print(query_all_tables(clickhouse_conn))
     # print(query_table_columns(clickhouse_conn,"quote"))
     # print(query_table_row_count(clickhouse_conn,"quote"))
     
     # 进行数据库查询
-    sql = f"SELECT * FROM quote WHERE exchange = 'okx' AND product = 'spot' AND symbol = 'BTCUSDT'"
-    result = clickhouse_conn.execute_query(sql)
-    print(result)
+    # sql = f"SELECT * FROM quote WHERE exchange = 'okx' AND product = 'spot' AND symbol = 'BTCUSDT'"
+    # result = clickhouse_conn.execute_query(sql)
+    # print(result)
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ from tool.logger import Logger
 import threading
 
 class TempFileInserter:
-    def __init__(self,logger:Logger,upload_dir:str,clickhouse_conn:ClickHouseConn):
+    def __init__(self,logger:Logger,upload_dir:str,clickhouse_conn:ClickHouseConn,table_name:str):
         self.upload_dir = upload_dir
         self.error_count = 0
         self.inserted_rows = 0
@@ -21,6 +21,7 @@ class TempFileInserter:
         self.loop_task = None
         self.logger = logger
         self._lock = threading.Lock()
+        self.table_name = table_name
 
     def file_write(self,data:list,timestamp:int):
         random_id = generate_client_order_id()
@@ -67,7 +68,7 @@ class TempFileInserter:
         while retry_count < max_retries:
             try:
                 self.clickhouse_conn.insert(
-                    table_name='quote',
+                    table_name=self.table_name,
                     data=combined_data,
                     columns=Quote.key_to_list()
                 )
