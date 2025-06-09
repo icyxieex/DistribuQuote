@@ -47,7 +47,7 @@ class WhitebitExchange(BaseExchange):
                     quote_coin=quote_coin
                 )
                 results.append(quote.to_list())
-        print(results)
+        # print(len(results))
         return results
 
     def _split_symbol(self, symbol: str) -> tuple[str | None, str | None]:
