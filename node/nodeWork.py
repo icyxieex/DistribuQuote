@@ -175,7 +175,6 @@ class NodeWork(INodeWork):
         
         if not (self._websocket_connection and not self._websocket_connection.closed):
              self.logger.error(f"Node '{self.node_name}': 心跳失败，与主节点无有效连接。")
-             await self.close_connection() 
              return False
         
         payload = {
@@ -189,7 +188,6 @@ class NodeWork(INodeWork):
             return True
         except (aiohttp.ClientError, Exception) as e:
             self.logger.error(f"Node '{self.node_name}': 发送心跳时出错: {e}")
-            await self.close_connection()
             return False
 
     async def _ensure_connection(self) -> bool:
