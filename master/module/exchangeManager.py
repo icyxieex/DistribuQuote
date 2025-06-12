@@ -155,7 +155,7 @@ class ExchangeManager(IExchangeManager):
                     self.logger.info(f"全量任务列表更新成功. {now_time}")
                     await asyncio.sleep(self.refresh_task_interval)
                 else:
-                    self.logger.error("全量任务列表更新失败. 5秒后重试")
+                    self.logger.error(f"全量任务列表更新失败. {self.retry_task_interval}秒后重试")
                     await asyncio.sleep(self.retry_task_interval)  
 
             except asyncio.CancelledError:

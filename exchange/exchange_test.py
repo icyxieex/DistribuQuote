@@ -3,7 +3,7 @@ import os
 ROOT_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(ROOT_PATH)
 
-from exchange import BinanceExchange,GateioExchange,BybitExchange,BitgetExchange,WhitebitExchange,OkxExchange
+from exchange import BinanceExchange,GateioExchange,BybitExchange,BitgetExchange,WhitebitExchange,OkxExchange,BackpackExchange
 from tool.session.asyncSession import AsyncSession
 import asyncio
 from tool.config import YamlConfigReader
@@ -51,14 +51,24 @@ async def main():
     # results = await whitebit.get_spot_ticker(1717641600)
     # print(results)
     # 测试okx
-    okx = OkxExchange(session=asyncSession,logger=logger)
+    # okx = OkxExchange(session=asyncSession,logger=logger)
     # results = okx.get_task_method()
-    results = await okx.get_spot_ticker(1717641600)
+    # results = await okx.get_spot_ticker(1717641600)
     # results = await okx.get_perp_ticker(1717641600)
+    # print(results)
+
+    # 测试backpack
+    backpack = BackpackExchange(session=asyncSession,logger=logger)
+    results = backpack.get_task_method()
+    # results = await backpack.get_spot_symbols()
+    # symbol_list = results[:10]
+    # results = await backpack.get_spot_ticker(1717641600,symbol_list)
+
+    results = await backpack.get_perp_symbols()
+    symbol_list = results[:10]
+    results = await backpack.get_perp_ticker(1717641600,symbol_list)
     print(results)
     await asyncSession.close_session()
-
-    pass
 
 if __name__ == "__main__":
     asyncio.run(main())
