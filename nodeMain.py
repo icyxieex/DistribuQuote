@@ -4,7 +4,7 @@ from tool.session.asyncSession import AsyncSession
 from tool.session.syncSession import SyncSession
 from tool.logger import Logger
 
-from exchange import BinanceExchange,GateioExchange,BybitExchange,BitgetExchange,WhitebitExchange,OkxExchange
+from exchange import BinanceExchange,GateioExchange,BybitExchange,BitgetExchange,WhitebitExchange,OkxExchange,BackpackExchange
 import asyncio
 from tool.common import get_public_ip
 import os
@@ -108,6 +108,7 @@ async def main():
         bitget = BitgetExchange(session=asyncSession,logger=logger)
         whitebit = WhitebitExchange(session=asyncSession,logger=logger)
         okx = OkxExchange(session=asyncSession,logger=logger)
+        backpack = BackpackExchange(session=asyncSession,logger=logger)
 
         node.register_exchange("binance",binance)
         node.register_exchange("bybit",bybit)
@@ -115,6 +116,7 @@ async def main():
         node.register_exchange("whitebit",whitebit)
         node.register_exchange("okx",okx)
         node.register_exchange("gateio",gateio)
+        node.register_exchange("backpack",backpack)
         node.start()
 
         while True:
