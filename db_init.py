@@ -13,17 +13,19 @@ def create_table(clickhouse_conn: ClickHouseConn,table_name:str):
     sql = f"""
             CREATE TABLE IF NOT EXISTS {table_name}
             (
-                request_ts   DateTime64(3),                      -- 精确到毫秒
-                exchange     LowCardinality(String),             -- 如 "binance"
-                product      Enum8('spot' = 1, 'perp' = 2),      -- 合约类型
-                symbol       String,                             -- 如 "BTC/USDT"
-                last_price   Float64,
-                bid_price    Float64,
-                bid_size     Float64,
-                ask_price    Float64,
-                ask_size     Float64,
-                base_coin    String,
-                quote_coin   String
+                request_ts   DateTime64(3),                      -- 精确到毫秒 e.g. 2025-01-01 00:00:00.000 
+                exchange     LowCardinality(String),             -- 交易所名称 e.g. "binance"
+                product      Enum8('spot' = 1, 'perp' = 2),      -- 合约类型 e.g. "spot" or "perp"
+                symbol       String,                             -- 交易对名称 e.g. "BTC_USDT"
+                last_price   Float64,                            -- 最新价格 e.g. 10000.00
+                bid_price    Float64,                            -- 最高出价 e.g. 10000.00
+                bid_size     Float64,                            -- 最高出价数量 e.g. 0.001
+                ask_price    Float64,                            -- 最低出价 e.g. 10000.00
+                ask_size     Float64,                            -- 最低出价数量 e.g. 0.001
+                Multipliers  Float64,                            -- 乘数 e.g. 1.0
+                usd          Boolean,                            -- 是否是u本位 e.g. true
+                base_coin    String,                             -- 基础货币 e.g. "BTC"
+                quote_coin   String                              -- 计价货币 e.g. "USDT"
             )
             ENGINE = MergeTree
             PARTITION BY toYYYYMMDD(request_ts)
@@ -32,6 +34,18 @@ def create_table(clickhouse_conn: ClickHouseConn,table_name:str):
         """
     result = clickhouse_conn.execute_query(sql)
 
+def add_new_columns(clickhouse_conn: ClickHouseConn, table_name: str):
+    """
+    为已存在的表添加新列，带默认值
+    """
+    sql = f"""
+    ALTER TABLE {table_name}
+    ADD COLUMN IF NOT EXISTS Multipliers Float64 DEFAULT 1.0,
+    ADD COLUMN IF NOT EXISTS usd Boolean DEFAULT true
+    """
+    result = clickhouse_conn.execute_query(sql)
+    print(f"在表 '{table_name}' 中检查/添加了 'Multipliers' 和 'usd' 列，默认值分别为 1.0 和 true。")
+    return result
 
 def query_all_tables(clickhouse_conn: ClickHouseConn):
     sql = "SHOW TABLES"
@@ -84,15 +98,17 @@ def main():
     # create_database(clickhouse_conn,"crypto_test")
     # create_table(clickhouse_conn,"ticker_quotes")
     # create_table(clickhouse_conn,"crypto_test.quote")
-    print(query_all_tables(clickhouse_conn))
+    # print(query_all_tables(clickhouse_conn))
     # print(query_table_columns(clickhouse_conn,"quote"))
     # print(query_table_row_count(clickhouse_conn,"quote"))
     
     # 进行数据库查询
-    # sql = f"SELECT * FROM quote WHERE exchange = 'okx' AND product = 'spot' AND symbol = 'BTCUSDT'"
+    # sql = f"SELECT * FROM ticker_quotes WHERE exchange = 'okx' AND product = 'spot' AND symbol = 'BTCUSDT' limit 10"
     # result = clickhouse_conn.execute_query(sql)
     # print(result)
-
+    
+    # 添加列
+    # add_new_columns(clickhouse_conn,"ticker_quotes")
 
 if __name__ == "__main__":
     main()

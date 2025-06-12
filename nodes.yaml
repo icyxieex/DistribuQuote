@@ -1,1 +1,48 @@
-[]
+- name: Tutu2
+  ip: 47.79.43.25
+  port: 8080
+  last_heartbeat: 1749538951.8671114
+  registered_at: 1749451250.1806607
+  exchanges:
+  - bitget
+  is_connected: true
+- name: Tutu3
+  ip: 47.79.88.204
+  port: 8080
+  last_heartbeat: 1749538953.5319095
+  registered_at: 1749451277.1091864
+  exchanges:
+  - bybit
+  is_connected: true
+- name: Tutu5
+  ip: 47.82.95.178
+  port: 8080
+  last_heartbeat: 1749538968.9873774
+  registered_at: 1749451358.8354776
+  exchanges:
+  - okx
+  is_connected: true
+- name: Tutu6
+  ip: 47.79.95.163
+  port: 8080
+  last_heartbeat: 1749538949.5191035
+  registered_at: 1749451398.4402163
+  exchanges:
+  - whitebit
+  is_connected: true
+- name: Tutu7
+  ip: 47.79.34.6
+  port: 8080
+  last_heartbeat: 1749538966.053956
+  registered_at: 1749451437.2180028
+  exchanges:
+  - binance
+  is_connected: true
+- name: Tutu4
+  ip: 47.79.93.243
+  port: 8080
+  last_heartbeat: 1749538970.0947764
+  registered_at: 1749538970.0947764
+  exchanges:
+  - gateio
+  is_connected: true

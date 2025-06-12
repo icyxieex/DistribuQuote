@@ -20,28 +20,33 @@ class BitgetExchange(BaseExchange):
         data = await self.session.get(url)
         
         results = []
-        if 'data' in data:
-            for item in data['data']:
-                if item.get("symbol", "UNKNOWN").endswith('USDT') != True:
-                    continue
-                symbol = item.get("symbol", "UNKNOWN")
-                base_coin, quote_coin = self._split_symbol(symbol)
-                if not base_coin:
-                    continue
-                quote = Quote(
-                    timestamp=timestamp,
-                    exchange='bitget',
-                    product=1,
-                    symbol=item.get("symbol", "UNKNOWN"),
-                    last_price=float(item.get("lastPr", 0) or 0),
-                    bid_price=float(item.get("bidPr", 0) or 0),
-                    bid_size=float(item.get("bidSz", 0) or 0),
-                    ask_price=float(item.get("askPr", 0) or 0),
-                    ask_size=float(item.get("askSz", 0) or 0),
-                    base_coin=base_coin,
-                    quote_coin=quote_coin
-                )
-                results.append(quote.to_list())
+        if 'data' not in data:
+            return results
+        for item in data['data']:
+            symbol = item.get("symbol", "UNKNOWN")
+            if not self.is_valid_symbol(symbol):
+                continue
+            base_coin, quote_coin,multipliers = self._split_symbol(symbol)
+            if not base_coin:
+                continue
+
+            usd = self.is_coin_base(quote_coin)
+            quote = Quote(
+                timestamp=timestamp,
+                exchange='bitget',
+                product=1,
+                symbol=item.get("symbol", "UNKNOWN"),
+                last_price=float(item.get("lastPr", 0) or 0),
+                bid_price=float(item.get("bidPr", 0) or 0),
+                bid_size=float(item.get("bidSz", 0) or 0),
+                ask_price=float(item.get("askPr", 0) or 0),
+                ask_size=float(item.get("askSz", 0) or 0),
+                base_coin=base_coin,
+                quote_coin=quote_coin,
+                multipliers=multipliers,
+                usd=usd
+            )
+            results.append(quote.to_list())
         # print(len(results))
         return results
     
@@ -51,27 +56,34 @@ class BitgetExchange(BaseExchange):
         data = await self.session.get(url)
 
         results = []
-        if 'data' in data:
-            for item in data['data']:
-                if item.get("symbol", "UNKNOWN").endswith('USDT') != True:
-                    continue
-                symbol = item.get("symbol", "UNKNOWN")
-                base_coin, quote_coin = self._split_symbol(symbol)
-                if not base_coin:
-                    continue
-                quote = Quote(
-                    timestamp=timestamp,
-                    exchange='bitget',
-                    product=2,
-                    symbol=item.get("symbol", "UNKNOWN"),
-                    last_price=float(item.get("lastPr", 0) or 0),
-                    bid_price=float(item.get("bidPr", 0) or 0),
-                    bid_size=float(item.get("bidSz", 0) or 0),
-                    ask_price=float(item.get("askPr", 0) or 0),
-                    ask_size=float(item.get("askSz", 0) or 0),
-                    base_coin=item.get("symbol", "UNKNOWN").replace('USDT', ''),
-                    quote_coin='USDT'
-                )
-                results.append(quote.to_list())
+        if 'data' not in data:
+            return results
+        for item in data['data']:
+            symbol = item.get("symbol", "UNKNOWN")
+            if not self.is_valid_symbol(symbol):
+                continue
+
+            base_coin, quote_coin, multipliers = self._split_symbol(symbol)
+            
+            if not base_coin:
+                continue
+            usd = self.is_coin_base(quote_coin)
+
+            quote = Quote(
+                timestamp=timestamp,
+                exchange='bitget',
+                product=2,
+                symbol=f"{base_coin}_{quote_coin}",
+                last_price=float(item.get("lastPr", 0) or 0),
+                bid_price=float(item.get("bidPr", 0) or 0),
+                bid_size=float(item.get("bidSz", 0) or 0),
+                ask_price=float(item.get("askPr", 0) or 0),
+                ask_size=float(item.get("askSz", 0) or 0),
+                base_coin=base_coin,
+                quote_coin=quote_coin,
+                multipliers=multipliers,
+                usd=usd
+            )
+            results.append(quote.to_list())
         # print(len(results))
         return results

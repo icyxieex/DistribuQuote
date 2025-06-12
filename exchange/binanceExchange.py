@@ -22,11 +22,12 @@ class BinanceExchange(BaseExchange):
 
         results = []
         for item in data:
-            if item.get("symbol", "UNKNOWN").endswith('USDT') != True:
+            symbol = item.get("symbol", "UNKNOWN")
+            if not self.is_valid_symbol(symbol):
                 continue
 
-            symbol = item.get("symbol", "UNKNOWN")
-            base_coin, quote_coin = self._split_symbol(symbol)
+            base_coin, quote_coin,multipliers = self._split_symbol(symbol)
+            usd = self.is_coin_base(quote_coin)
             if not base_coin:
                 continue
 
@@ -34,14 +35,16 @@ class BinanceExchange(BaseExchange):
                 timestamp=timestamp,
                 exchange='binance',
                 product=1,
-                symbol=item.get("symbol", "UNKNOWN"),
+                symbol=f"{base_coin}_{quote_coin}",
                 last_price=float(item.get("lastPrice", 0) or 0),
                 bid_price=float(item.get("bidPrice", 0) or 0),
                 bid_size=float(item.get("bidQty", 0) or 0),
                 ask_price=float(item.get("askPrice", 0) or 0),
                 ask_size=float(item.get("askQty", 0) or 0),
                 base_coin=base_coin,
-                quote_coin=quote_coin
+                quote_coin=quote_coin,
+                multipliers=multipliers,
+                usd=usd
             )
             results.append(quote.to_list())
         return results
@@ -54,26 +57,30 @@ class BinanceExchange(BaseExchange):
   
         results = []
         for item in data:
-            if item.get("symbol", "UNKNOWN").endswith('USDT') != True:
+            symbol = item.get("symbol", "UNKNOWN")
+            if not self.is_valid_symbol(symbol):
                 continue
 
-            symbol = item.get("symbol", "UNKNOWN")
-            base_coin, quote_coin = self._split_symbol(symbol)
+            base_coin, quote_coin,multipliers = self._split_symbol(symbol)
             if not base_coin:
                 continue
+
+            usd = self.is_coin_base(quote_coin)
 
             quote = Quote(
                 timestamp=timestamp,
                 exchange='binance',
                 product=2,
-                symbol=item.get("symbol", "UNKNOWN"),
+                symbol=f"{base_coin}_{quote_coin}",
                 last_price=float(item.get("lastPrice", 0) or 0.1),
                 bid_price=float(item.get("bidPrice", 0) or 0),
                 bid_size=float(item.get("bidQty", 0) or 0),
                 ask_price=float(item.get("askPrice", 0) or 0),
                 ask_size=float(item.get("askQty", 0) or 0),
                 base_coin=base_coin,
-                quote_coin=quote_coin
+                quote_coin=quote_coin,
+                multipliers=multipliers,
+                usd=usd
             )
             results.append(quote.to_list())
         return results

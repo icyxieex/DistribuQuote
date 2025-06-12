@@ -11,6 +11,8 @@ class Quote:
                 ask_size: float,
                 base_coin: str,
                 quote_coin: str,
+                multipliers: float = 1.0,
+                usd: bool = True
                 ):
         self.request_ts = datetime.fromtimestamp(timestamp, timezone.utc)
         self.exchange = exchange
@@ -23,6 +25,8 @@ class Quote:
         self.ask_size = ask_size 
         self.base_coin = base_coin
         self.quote_coin = quote_coin
+        self.multipliers = multipliers
+        self.usd = usd
     
     def to_dict(self):
         return {
@@ -36,13 +40,16 @@ class Quote:
             "ask_price": self.ask_price,
             "ask_size": self.ask_size,
             "base_coin": self.base_coin,
-            "quote_coin": self.quote_coin
+            "quote_coin": self.quote_coin,
+            "multipliers": self.multipliers,
+            "usd": self.usd
         }
     def to_list(self):
         return [
             self.request_ts, self.exchange, self.product, self.symbol,
             self.last_price, self.bid_price, self.bid_size,
-            self.ask_price, self.ask_size, self.base_coin, self.quote_coin
+            self.ask_price, self.ask_size, self.base_coin, self.quote_coin,
+            self.multipliers, self.usd
         ]
 
     @staticmethod
@@ -50,7 +57,8 @@ class Quote:
         return [
             'request_ts', 'exchange', 'product', 'symbol',
             'last_price', 'bid_price', 'bid_size',
-            'ask_price', 'ask_size',"base_coin","quote_coin"
+            'ask_price', 'ask_size',"base_coin","quote_coin",
+            "multipliers","usd"
         ]
 
     def __str__(self):

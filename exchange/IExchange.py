@@ -5,6 +5,7 @@ from tool.session.ISession import ISession
 from typing import Dict,Callable
 import asyncio
 from tool.logger import Logger
+import re
 
 class IExchange(ABC):
     @abstractmethod
@@ -56,7 +57,11 @@ class BaseExchange(IExchange):
         self.logger = logger
         self.timeout = timeout if timeout is not None else CONFIG.get_value('exchange.timeout', 1)
         self.second_limit = second_limit if second_limit is not None else CONFIG.get_value('exchange.second_limit', 10)
+        # 结算货币
         self.quote_coins = ['USDT','USDC',"BTC","ETH"]
+        # u本位
+        self.usd_coins = ['USDT','USDC']
+
 
     async def get_spot_symbols(self) -> list[str] | None:
         raise NotImplementedError("get_spot_symbols is not implemented")
@@ -101,14 +106,51 @@ class BaseExchange(IExchange):
             self.logger.warning(f"获取数据错误: {coro}, {e}")
             return None
 
-    def _split_symbol(self, symbol: str) -> tuple[str | None, str | None]:
+    # 是否是合法的symbol
+    def is_valid_symbol(self,symbol:str) -> bool:
+        """
+        检查symbol是否是合法的
+        """
+        return symbol.endswith(tuple(self.quote_coins))
+    
+    # 是否是u本位
+    def is_coin_base(self,quote_coin:str) -> bool:
+        """
+        是否是u本位
+        """
+        return quote_coin in self.usd_coins
+
+    def _split_symbol(self, symbol: str) -> tuple[str | None, str | None,float | None]:
         """
         根据self.quote_coins列表拆分交易对。
-        :param symbol: 交易对字符串，例如 "BTCUSDT"
-        :return: 一个元组 (base_coin, quote_coin)，例如 ("BTC", "USDT")。如果未找到匹配项，则返回 (None, None)。
+        :param symbol: 交易对字符串，例如 "1000CHEEMSUSDT" 或者 "BTCUSDT"
+        :return: 一个元组 (base_coin, quote_coin,multipliers)，例如 ("BTC", "USDT",1.0)。如果未找到匹配项，则返回 (None, None,1.0)。
         """
+        multipliers = 1.0
         for quote_coin in self.quote_coins:
             if symbol.endswith(quote_coin):
                 base_coin = symbol[:-len(quote_coin)]
-                return base_coin, quote_coin
-        return None, None
+                multipliers = self._get_multipliers(base_coin)
+                return base_coin, quote_coin,multipliers
+        return None, None, multipliers
+
+
+    def _get_multipliers(self, symbol: str) -> float:
+        """
+        获取交易对乘数：
+        - 如果 symbol 以数字开头，提取该数字作为 multiplier；
+        - 若该数字 >= 1000，则返回该值（float）；否则返回默认值 1.0。
+        """
+        # 判断基础值
+        flag = 1000
+
+        m = re.match(r'^(\d+)', symbol)
+        if not m:
+            return 1.0
+        
+        num = int(m.group(1))
+        return float(num) if num >= flag else 1.0
+
+ 
+
+        

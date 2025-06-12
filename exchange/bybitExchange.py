@@ -34,26 +34,33 @@ class BybitExchange(BaseExchange):
         else:
             product = 3
 
-        if 'result' in re_data:
-            for item in re_data['result']['list']:
-                if item.get("symbol", "UNKNOWN").endswith('USDT') != True:
-                    continue
-                symbol = item.get("symbol", "UNKNOWN")
-                base_coin, quote_coin = self._split_symbol(symbol)
-                if not base_coin:
-                    continue
-                quote = Quote(
-                    timestamp=timestamp,
-                    exchange='bybit',
-                    product=product,
-                    symbol=item.get("symbol", "UNKNOWN"),
-                    last_price=float(item.get("lastPrice", 0) or 0),
-                    bid_price=float(item.get("bid1Price", 0) or 0),
-                    bid_size=float(item.get("bid1Size", 0) or 0),
-                    ask_price=float(item.get("ask1Price", 0) or 0),
-                    ask_size=float(item.get("ask1Size", 0) or 0),
-                    base_coin=base_coin,
-                    quote_coin=quote_coin
-                )
-                results.append(quote.to_list())
+        if 'result' not in re_data:
+            return results
+
+        for item in re_data['result']['list']:
+            symbol = item.get("symbol", "UNKNOWN")
+            if not self.is_valid_symbol(symbol):
+                continue
+            base_coin, quote_coin, multipliers = self._split_symbol(symbol)
+            
+            usd = self.is_coin_base(quote_coin)
+
+            if not base_coin:
+                continue
+            quote = Quote(
+                timestamp=timestamp,
+                exchange='bybit',
+                product=product,
+                symbol=f"{base_coin}_{quote_coin}",
+                last_price=float(item.get("lastPrice", 0) or 0),
+                bid_price=float(item.get("bid1Price", 0) or 0),
+                bid_size=float(item.get("bid1Size", 0) or 0),
+                ask_price=float(item.get("ask1Price", 0) or 0),
+                ask_size=float(item.get("ask1Size", 0) or 0),
+                base_coin=base_coin,
+                quote_coin=quote_coin,
+                multipliers=multipliers,
+                usd=usd
+            )
+            results.append(quote.to_list())
         return results

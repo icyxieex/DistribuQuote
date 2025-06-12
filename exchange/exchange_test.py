@@ -6,39 +6,57 @@ sys.path.append(ROOT_PATH)
 from exchange import BinanceExchange,GateioExchange,BybitExchange,BitgetExchange,WhitebitExchange,OkxExchange
 from tool.session.asyncSession import AsyncSession
 import asyncio
+from tool.config import YamlConfigReader
+from tool.session.syncSession import SyncSession
+from tool.logger import Logger
+
 async def main():
-    # asyncSession = AsyncSession()
+    config_path = os.path.join(ROOT_PATH, "Config",'config.yaml')
+    # 全局配置文件
+    config = YamlConfigReader(config_path)
+
+    # 创建日志
+    log_session = SyncSession()
+    log_path = config.get_value('log_directory')
+
+    logger = Logger(name=f'exchange_test').pub_logger(log_path=log_path, config=config,session=log_session)
+        
+    asyncSession = AsyncSession()
     # 测试binance
-    # binance = BinanceExchange(session=asyncSession)
-    # results = binance.get_task_method()
+    # binance = BinanceExchange(session=asyncSession,logger=logger)
     # results = await binance.get_spot_ticker(1717641600)
     # results = await binance.get_perp_ticker(1717641600)
     # print(results)
     # 测试gateio
-    # gateio = GateioExchange(session=asyncSession)
+    # gateio = GateioExchange(session=asyncSession,logger=logger)
     # results = gateio.get_task_method()
     # results = await gateio.get_spot_ticker(1717641600)
     # results = await gateio.get_perp_ticker(1717641600)
     # print(results)
     # 测试bybit
-    # bybit = BybitExchange(session=asyncSession)
+    # bybit = BybitExchange(session=asyncSession,logger=logger)
     # results = bybit.get_task_method()
     # results = await bybit.get_spot_ticker(1717641600)
     # results = await bybit.get_perp_ticker(1717641600)
     # print(results)
     # 测试bitget
-    # bitget = BitgetExchange(session=asyncSession)
+    # bitget = BitgetExchange(session=asyncSession,logger=logger)
     # results = bitget.get_task_method()
     # results = await bitget.get_spot_ticker(1717641600)
     # results = await bitget.get_perp_ticker(1717641600)
     # print(results)
     # 测试whitebit
-    # whitebit = WhitebitExchange(session=asyncSession)
+    # whitebit = WhitebitExchange(session=asyncSession,logger=logger)
     # results = whitebit.get_task_method()
     # results = await whitebit.get_spot_ticker(1717641600)
-    # results = await whitebit.get_perp_ticker(1717641600)
     # print(results)
-    # await asyncSession.close_session()
+    # 测试okx
+    okx = OkxExchange(session=asyncSession,logger=logger)
+    # results = okx.get_task_method()
+    results = await okx.get_spot_ticker(1717641600)
+    # results = await okx.get_perp_ticker(1717641600)
+    print(results)
+    await asyncSession.close_session()
 
     pass
 

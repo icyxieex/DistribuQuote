@@ -36,21 +36,40 @@ class OkxExchange(BaseExchange):
             
         results = []
         for item in re_data.get("data", []):
-            if item.get("instId", "UNKNOWN").replace('-SWAP', '').endswith('USDT') != True:
+            symbol = item.get("instId", "UNKNOWN").replace('-SWAP', '')
+            
+            if not self.is_valid_symbol(symbol):
                 continue
+            base_coin, quote_coin, multipliers = self._split_symbol(symbol)
+
+            if not base_coin:
+                continue
+            usd = self.is_coin_base(quote_coin)
             quote = Quote(
-                timestamp=timestamp,
+                timestamp=timestamp,    
                 exchange='okx',
                 product=product,
-                symbol=item.get("instId", "UNKNOWN").replace('-USDT', 'USDT').replace('-SWAP', ''),
+                symbol=f"{base_coin}_{quote_coin}",
                 last_price=float(item.get("last", 0) or 0),
                 bid_price=float(item.get("bidPx", 0) or 0),
                 bid_size=float(item.get("bidSz", 0) or 0),
                 ask_price=float(item.get("askPx", 0) or 0),
                 ask_size=float(item.get("askSz", 0) or 0),
-                base_coin=item.get("instId", "UNKNOWN").replace('-SWAP', '').split('-')[0],
-                quote_coin=item.get("instId", "UNKNOWN").replace('-SWAP', '').split('-')[1]
+                base_coin=base_coin,
+                quote_coin=quote_coin,
+                multipliers=multipliers,
+                usd=usd
             )
             results.append(quote.to_list())
 
         return results
+    
+    def _split_symbol(self, symbol: str) -> tuple[str | None, str | None,float | None]:
+        """
+        根据self.quote_coins列表拆分交易对。
+        :param symbol: 交易对字符串，例如 "1000CHEEMSUSDT" 或者 "BTCUSDT"
+        :return: 一个元组 (base_coin, quote_coin,multipliers)，例如 ("BTC", "USDT",1.0)。如果未找到匹配项，则返回 (None, None,1.0)。
+        """
+        multipliers = 1.0
+        (base_coin, quote_coin) = symbol.split('-')
+        return base_coin, quote_coin, multipliers
