@@ -40,7 +40,7 @@ def add_new_columns(clickhouse_conn: ClickHouseConn, table_name: str):
     """
     sql = f"""
     ALTER TABLE {table_name}
-    ADD COLUMN IF NOT EXISTS Multipliers Float64 DEFAULT 1.0,
+    ADD COLUMN IF NOT EXISTS multipliers Float64 DEFAULT 1.0,
     ADD COLUMN IF NOT EXISTS usd Boolean DEFAULT true
     """
     result = clickhouse_conn.execute_query(sql)
@@ -64,7 +64,10 @@ def query_table_row_count(clickhouse_conn: ClickHouseConn,table_name:str):
     result = clickhouse_conn.execute_query(sql)
     return result
 
-
+def del_column(clickhouse_conn: ClickHouseConn,table_name:str,column_name:str):
+    sql = f"ALTER TABLE {table_name} DROP COLUMN IF EXISTS {column_name}"
+    result = clickhouse_conn.execute_query(sql)
+    return result
 
 def main():
     # 获取配置文件
@@ -99,7 +102,7 @@ def main():
     # create_table(clickhouse_conn,"ticker_quotes")
     # create_table(clickhouse_conn,"crypto_test.quote")
     # print(query_all_tables(clickhouse_conn))
-    # print(query_table_columns(clickhouse_conn,"quote"))
+    print(query_table_columns(clickhouse_conn,"ticker_quotes"))
     # print(query_table_row_count(clickhouse_conn,"quote"))
     
     # 进行数据库查询
@@ -109,6 +112,10 @@ def main():
     
     # 添加列
     # add_new_columns(clickhouse_conn,"ticker_quotes")
+
+    # 删除列
+    # del_column(clickhouse_conn,"ticker_quotes","multipliers")
+    # del_column(clickhouse_conn,"ticker_quotes","usd")
 
 if __name__ == "__main__":
     main()
