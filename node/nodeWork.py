@@ -93,8 +93,6 @@ class NodeWork(INodeWork):
         
         loop = asyncio.get_running_loop()
         all_exchange_tasks = []
-        for exchange_task in taskList:
-            print(exchange_task.to_dict())
 
         for item in taskList:
             for ex_name, ex_instance in self.exchanges.items():
@@ -127,6 +125,8 @@ class NodeWork(INodeWork):
                 return
         
             loop.run_in_executor(None,self.temp_file_inserter.file_write,all_data,timestamp)
+            for exchange_task in taskList:
+                self.logger.info(f"Node '{self.node_name}': 写入数据 {exchange_task.to_dict()}")
 
     async def register_to_master(self) -> bool:
         if not self._websocket_connection or self._websocket_connection.closed:

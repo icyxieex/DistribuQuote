@@ -1,5 +1,5 @@
 import logging
-from logging.handlers import TimedRotatingFileHandler
+from logging.handlers import TimedRotatingFileHandler, QueueHandler, QueueListener
 import os
 from tool.config import YamlConfigReader
 from tool.session import ISession
@@ -85,15 +85,34 @@ class Logger(object):
     def pub_logger(self, log_path: str, config: YamlConfigReader, session: ISession):
         logger = self._create_logger()
         
-        # 添加我们自定义的 handlers
-        logger.addHandler(self._file_logger(log_path))
-        logger.addHandler(self._console_logger())
+        # 创建所有 handlers
+        file_handler = self._file_logger(log_path)
+        console_handler = self._console_logger()
+        
+        handlers = [file_handler, console_handler]
 
         if config.get_value('feishu_notify', fallback=False):
-            logger.addHandler(self._feishu_logger(config.get_value('feishu_webhook_url'), session))
+            handlers.append(self._feishu_logger(config.get_value('feishu_webhook_url'), session))
         if config.get_value('telegram_notify', fallback=False):
-            logger.addHandler(self._telegram_logger(config.get_value('telegram_token'), config.get_value('telegram_chat_id'), session))
+            handlers.append(self._telegram_logger(config.get_value('telegram_token'), config.get_value('telegram_chat_id'), session))
+
+        # 使用 QueueListener 实现异步日志
+        from queue import Queue
+        log_queue = Queue(-1)  # -1 表示无限大小
+        queue_handler = QueueHandler(log_queue)
+        
+        listener = QueueListener(log_queue, *handlers, respect_handler_level=True)
+        
+        logger.addHandler(queue_handler)
         
         # 在所有 handlers 都添加完毕后，设置 propagate=False 防止日志向根 logger 传播导致重复输出
         logger.propagate = False
+        
+        # 启动监听器
+        listener.start()
+        
+        # 你可能需要一种方法来在程序退出时停止监听器，例如使用 atexit
+        import atexit
+        atexit.register(listener.stop)
+
         return logger
