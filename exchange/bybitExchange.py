@@ -45,11 +45,11 @@ class BybitExchange(BaseExchange):
             if not base_coin:
                 continue
 
-            last_price=float(item.get("lastPrice", 0) or 0) / multipliers,
-            bid_price=float(item.get("bid1Price", 0) or 0) / multipliers,
-            bid_size=float(item.get("bid1Size", 0) or 0) * multipliers,
-            ask_price=float(item.get("ask1Price", 0) or 0) / multipliers,
-            ask_size=float(item.get("ask1Size", 0) or 0) * multipliers,
+            last_price=float(item.get("lastPrice", 0) or 0) / multipliers
+            bid_price=float(item.get("bid1Price", 0) or 0) / multipliers
+            bid_size=float(item.get("bid1Size", 0) or 0) * multipliers
+            ask_price=float(item.get("ask1Price", 0) or 0) / multipliers
+            ask_size=float(item.get("ask1Size", 0) or 0) * multipliers
             usd = self.is_coin_base(quote_coin)
 
             

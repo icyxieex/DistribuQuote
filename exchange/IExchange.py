@@ -121,18 +121,18 @@ class BaseExchange(IExchange):
         """
         return quote_coin in self.usd_coins
 
-    def _split_symbol(self, symbol: str) -> tuple[str | None, str | None,float | None]:
+    def _split_symbol(self, symbol: str) -> tuple[str | None, str | None, float]:
         """
         根据self.quote_coins列表拆分交易对。
         :param symbol: 交易对字符串，例如 "1000CHEEMSUSDT" 或者 "BTCUSDT"
-        :return: 一个元组 (base_coin, quote_coin,multipliers)，例如 ("BTC", "USDT",1.0)。如果未找到匹配项，则返回 (None, None,1.0)。
+        :return: 一个元组 (base_coin, quote_coin, multipliers)，例如 ("BTC", "USDT", 1.0)。如果未找到匹配项，则返回 (None, None, 1.0)。
         """
         multipliers = 1.0
         for quote_coin in self.quote_coins:
             if symbol.endswith(quote_coin):
                 base_coin = symbol[:-len(quote_coin)]
                 multipliers = self._get_multipliers(base_coin)
-                return base_coin, quote_coin,multipliers
+                return base_coin, quote_coin, multipliers
         return None, None, multipliers
 
 

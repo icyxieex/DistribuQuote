@@ -30,11 +30,11 @@ class BitgetExchange(BaseExchange):
             if not base_coin:
                 continue
 
-            last_price=float(item.get("lastPr", 0) or 0) / multipliers,
-            bid_price=float(item.get("bidPr", 0) or 0) / multipliers,
-            bid_size=float(item.get("bidSz", 0) or 0) * multipliers,
-            ask_price=float(item.get("askPr", 0) or 0) / multipliers,
-            ask_size=float(item.get("askSz", 0) or 0) * multipliers,
+            last_price=float(item.get("lastPr", 0) or 0) / multipliers
+            bid_price=float(item.get("bidPr", 0) or 0) / multipliers
+            bid_size=float(item.get("bidSz", 0) or 0) * multipliers
+            ask_price=float(item.get("askPr", 0) or 0) / multipliers
+            ask_size=float(item.get("askSz", 0) or 0) * multipliers
             usd = self.is_coin_base(quote_coin)
 
             quote = Quote(
@@ -83,11 +83,11 @@ class BitgetExchange(BaseExchange):
             if not base_coin:
                 continue
 
-            last_price=float(item.get("lastPr", 0) or 0) / multipliers,
-            bid_price=float(item.get("bidPr", 0) or 0) / multipliers,
-            bid_size=float(item.get("bidSz", 0) or 0) * multipliers,
-            ask_price=float(item.get("askPr", 0) or 0) / multipliers,
-            ask_size=float(item.get("askSz", 0) or 0) * multipliers,
+            last_price=float(item.get("lastPr", 0) or 0) / multipliers
+            bid_price=float(item.get("bidPr", 0) or 0) / multipliers
+            bid_size=float(item.get("bidSz", 0) or 0) * multipliers
+            ask_price=float(item.get("askPr", 0) or 0) / multipliers
+            ask_size=float(item.get("askSz", 0) or 0) * multipliers
             
             
             usd = self.is_coin_base(quote_coin)
