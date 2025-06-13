@@ -65,11 +65,6 @@ class OkxExchange(BaseExchange):
         return results
     
     def _split_symbol(self, symbol: str) -> tuple[str | None, str | None,float | None]:
-        """
-        根据self.quote_coins列表拆分交易对。
-        :param symbol: 交易对字符串，例如 "1000CHEEMSUSDT" 或者 "BTCUSDT"
-        :return: 一个元组 (base_coin, quote_coin,multipliers)，例如 ("BTC", "USDT",1.0)。如果未找到匹配项，则返回 (None, None,1.0)。
-        """
         multipliers = 1.0
         (base_coin, quote_coin) = symbol.split('-')
         return base_coin, quote_coin, multipliers

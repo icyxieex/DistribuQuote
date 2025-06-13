@@ -30,17 +30,23 @@ class BitgetExchange(BaseExchange):
             if not base_coin:
                 continue
 
+            last_price=float(item.get("lastPr", 0) or 0) / multipliers,
+            bid_price=float(item.get("bidPr", 0) or 0) / multipliers,
+            bid_size=float(item.get("bidSz", 0) or 0) * multipliers,
+            ask_price=float(item.get("askPr", 0) or 0) / multipliers,
+            ask_size=float(item.get("askSz", 0) or 0) * multipliers,
             usd = self.is_coin_base(quote_coin)
+
             quote = Quote(
                 timestamp=timestamp,
                 exchange='bitget',
                 product=1,
                 symbol=f"{base_coin}_{quote_coin}",
-                last_price=float(item.get("lastPr", 0) or 0),
-                bid_price=float(item.get("bidPr", 0) or 0),
-                bid_size=float(item.get("bidSz", 0) or 0),
-                ask_price=float(item.get("askPr", 0) or 0),
-                ask_size=float(item.get("askSz", 0) or 0),
+                last_price=last_price,
+                bid_price=bid_price,
+                bid_size=bid_size,
+                ask_price=ask_price,
+                ask_size=ask_size,
                 base_coin=base_coin,
                 quote_coin=quote_coin,
                 multipliers=multipliers,
@@ -73,9 +79,17 @@ class BitgetExchange(BaseExchange):
                 continue
 
             base_coin, quote_coin, multipliers = self._split_symbol(symbol)
-            
+
             if not base_coin:
                 continue
+
+            last_price=float(item.get("lastPr", 0) or 0) / multipliers,
+            bid_price=float(item.get("bidPr", 0) or 0) / multipliers,
+            bid_size=float(item.get("bidSz", 0) or 0) * multipliers,
+            ask_price=float(item.get("askPr", 0) or 0) / multipliers,
+            ask_size=float(item.get("askSz", 0) or 0) * multipliers,
+            
+            
             usd = self.is_coin_base(quote_coin)
 
             quote = Quote(
@@ -83,11 +97,11 @@ class BitgetExchange(BaseExchange):
                 exchange='bitget',
                 product=2,
                 symbol=f"{base_coin}_{quote_coin}",
-                last_price=float(item.get("lastPr", 0) or 0),
-                bid_price=float(item.get("bidPr", 0) or 0),
-                bid_size=float(item.get("bidSz", 0) or 0),
-                ask_price=float(item.get("askPr", 0) or 0),
-                ask_size=float(item.get("askSz", 0) or 0),
+                last_price=last_price,
+                bid_price=bid_price,
+                bid_size=bid_size,
+                ask_price=ask_price,
+                ask_size=ask_size,
                 base_coin=base_coin,
                 quote_coin=quote_coin,
                 multipliers=multipliers,

@@ -70,11 +70,10 @@ class GateioExchange(BaseExchange):
             if not self.is_valid_symbol(symbol):
                 continue
             base_coin, quote_coin, multipliers = self._split_symbol(symbol)
-
-            usd = self.is_coin_base(quote_coin)
-
             if not base_coin:
                 continue
+
+            usd = self.is_coin_base(quote_coin)
             quote = Quote(
                 timestamp=timestamp,
                 exchange='gateio',

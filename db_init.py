@@ -163,9 +163,9 @@ def main():
     # truncate_table(clickhouse_conn,"ticker_quotes")
 
     # 进行数据库查询
-    # sql = f"SELECT * FROM ticker_quotes"
-    # result = clickhouse_conn.execute_query(sql)
-    # print(result)
+    sql = f"SELECT * FROM ticker_quotes limit 10"
+    result = clickhouse_conn.execute_query(sql)
+    print(result)
     # sql = f"SELECT max(request_ts) FROM ticker_quotes"
     # result = clickhouse_conn.execute_query(sql)
     # print(result)

@@ -27,20 +27,26 @@ class BinanceExchange(BaseExchange):
                 continue
 
             base_coin, quote_coin,multipliers = self._split_symbol(symbol)
-            usd = self.is_coin_base(quote_coin)
             if not base_coin:
                 continue
+
+            usd = self.is_coin_base(quote_coin)
+            last_price=float(item.get("lastPrice", 0) or 0.1) / multipliers,
+            bid_price=float(item.get("bidPrice", 0) or 0) / multipliers,
+            bid_size=float(item.get("bidQty", 0) or 0) * multipliers,
+            ask_price=float(item.get("askPrice", 0) or 0) / multipliers,
+            ask_size=float(item.get("askQty", 0) or 0) * multipliers,
 
             quote = Quote(
                 timestamp=timestamp,
                 exchange='binance',
                 product=1,
                 symbol=f"{base_coin}_{quote_coin}",
-                last_price=float(item.get("lastPrice", 0) or 0),
-                bid_price=float(item.get("bidPrice", 0) or 0),
-                bid_size=float(item.get("bidQty", 0) or 0),
-                ask_price=float(item.get("askPrice", 0) or 0),
-                ask_size=float(item.get("askQty", 0) or 0),
+                last_price=last_price,
+                bid_price=bid_price,
+                bid_size=bid_size,
+                ask_price=ask_price,
+                ask_size=ask_size,
                 base_coin=base_coin,
                 quote_coin=quote_coin,
                 multipliers=multipliers,
@@ -66,17 +72,23 @@ class BinanceExchange(BaseExchange):
                 continue
 
             usd = self.is_coin_base(quote_coin)
+            
+            last_price=float(item.get("lastPrice", 0) or 0.1) / multipliers,
+            bid_price=float(item.get("bidPrice", 0) or 0) / multipliers,
+            bid_size=float(item.get("bidQty", 0) or 0) * multipliers,
+            ask_price=float(item.get("askPrice", 0) or 0) / multipliers,
+            ask_size=float(item.get("askQty", 0) or 0) * multipliers,
 
             quote = Quote(
                 timestamp=timestamp,
                 exchange='binance',
                 product=2,
                 symbol=f"{base_coin}_{quote_coin}",
-                last_price=float(item.get("lastPrice", 0) or 0.1),
-                bid_price=float(item.get("bidPrice", 0) or 0),
-                bid_size=float(item.get("bidQty", 0) or 0),
-                ask_price=float(item.get("askPrice", 0) or 0),
-                ask_size=float(item.get("askQty", 0) or 0),
+                last_price=last_price,
+                bid_price=bid_price,
+                bid_size=bid_size,
+                ask_price=ask_price,
+                ask_size=ask_size,
                 base_coin=base_coin,
                 quote_coin=quote_coin,
                 multipliers=multipliers,

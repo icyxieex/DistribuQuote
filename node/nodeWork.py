@@ -389,7 +389,7 @@ class NodeWork(INodeWork):
         try:
             return await ex_instance.process_ticker_item(timestamp,item)
         except Exception as e:
-            self.logger.error(f"Node '{self.node_name}': (Async) 分发任务 {item.task_list} 到交易所 '{ex_name}' 时出错: {e}")
+            self.logger.warning(f"Node '{self.node_name}': (Async) 分发任务 {item.task_list} 到交易所 '{ex_name}' 时出错: {e}")
             return None
 
     # 同步处理
@@ -397,5 +397,5 @@ class NodeWork(INodeWork):
         try:
             return ex_instance.process_ticker_item(timestamp,item)
         except Exception as e:
-            self.logger.error(f"Node '{self.node_name}': (Sync) 分发任务 {item.task_list} 到交易所 '{ex_name}' 时出错: {e}")
+            self.logger.warning(f"Node '{self.node_name}': (Sync) 分发任务 {item.task_list} 到交易所 '{ex_name}' 时出错: {e}")
             return None
