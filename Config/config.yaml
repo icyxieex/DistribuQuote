@@ -23,11 +23,20 @@ data_directory: ./Data
 #   database: crypto_test
 #   table_name: quote
 
+# database:
+#   host: 47.79.92.213
+#   port: 9000
+#   username: default
+#   password: Qianxi123
+#   database: crypto
+#   table_name: ticker_quotes
+
+# 数据库配置
 database:
-  host: 47.79.92.213
-  port: 9000
+  host: 120.238.196.91
+  port: 9100
   username: default
-  password: Qianxi123
+  password: HD9Xj7Cwn6TIvkx5Dd6wmQNGdz53nd
   database: crypto
   table_name: ticker_quotes
 

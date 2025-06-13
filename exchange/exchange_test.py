@@ -63,9 +63,11 @@ async def main():
     # results = await backpack.get_spot_symbols()
     # symbol_list = results[:10]
     # results = await backpack.get_spot_ticker(1717641600,symbol_list)
-
+    # symbol_list= ['SOL_USDC_PERP', 'JUP_USDC_PERP', 'LINK_USDC_PERP', 'ONDO_USDC_PERP', 'FARTCOIN_USDC_PERP', 'VIRTUAL_USDC_PERP']
+    symbol_list= ['VIRTUAL_USDC_PERP']
     results = await backpack.get_perp_symbols()
-    symbol_list = results[:10]
+    print(results)
+    # symbol_list = results[:10]
     results = await backpack.get_perp_ticker(1717641600,symbol_list)
     print(results)
     await asyncSession.close_session()

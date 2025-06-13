@@ -22,10 +22,10 @@ def create_table(clickhouse_conn: ClickHouseConn,table_name:str):
                 bid_size     Float64,                            -- 最高出价数量 e.g. 0.001
                 ask_price    Float64,                            -- 最低出价 e.g. 10000.00
                 ask_size     Float64,                            -- 最低出价数量 e.g. 0.001
-                Multipliers  Float64,                            -- 乘数 e.g. 1.0
-                usd          Boolean,                            -- 是否是u本位 e.g. true
                 base_coin    String,                             -- 基础货币 e.g. "BTC"
-                quote_coin   String                              -- 计价货币 e.g. "USDT"
+                quote_coin   String,                              -- 计价货币 e.g. "USDT"
+                multipliers  Float64,                            -- 乘数 e.g. 1.0
+                usd          Boolean,                            -- 是否是u本位 e.g. true
             )
             ENGINE = MergeTree
             PARTITION BY toYYYYMMDD(request_ts)
@@ -69,6 +69,14 @@ def del_column(clickhouse_conn: ClickHouseConn,table_name:str,column_name:str):
     result = clickhouse_conn.execute_query(sql)
     return result
 
+def drop_table(clickhouse_conn: ClickHouseConn, table_name: str):
+    sql = f"DROP TABLE IF EXISTS {table_name}"
+    result = clickhouse_conn.execute_query(sql)
+    print(f"已删除表：{table_name}")
+    return result
+
+
+
 def main():
     # 获取配置文件
     ROOT_PATH = os.path.dirname(os.path.abspath(__file__))
@@ -102,13 +110,8 @@ def main():
     # create_table(clickhouse_conn,"ticker_quotes")
     # create_table(clickhouse_conn,"crypto_test.quote")
     # print(query_all_tables(clickhouse_conn))
-    print(query_table_columns(clickhouse_conn,"ticker_quotes"))
+    # print(query_table_columns(clickhouse_conn,"ticker_quotes"))
     # print(query_table_row_count(clickhouse_conn,"quote"))
-    
-    # 进行数据库查询
-    # sql = f"SELECT * FROM ticker_quotes WHERE exchange = 'okx' AND product = 'spot' AND symbol = 'BTCUSDT' limit 10"
-    # result = clickhouse_conn.execute_query(sql)
-    # print(result)
     
     # 添加列
     # add_new_columns(clickhouse_conn,"ticker_quotes")
@@ -116,6 +119,18 @@ def main():
     # 删除列
     # del_column(clickhouse_conn,"ticker_quotes","multipliers")
     # del_column(clickhouse_conn,"ticker_quotes","usd")
+
+    # 删除表
+    # drop_table(clickhouse_conn,"ticker_quotes")
+    # 进行数据库查询
+    # sql = f"SELECT * FROM ticker_quotes WHERE exchange = 'backpack' AND product = 'perp' AND symbol = 'VIRTUAL_USDC' limit 10"
+    # result = clickhouse_conn.execute_query(sql)
+    # print(result)
+    sql = f"SELECT max(request_ts) FROM ticker_quotes"
+    result = clickhouse_conn.execute_query(sql)
+    print(result)
+
+    
 
 if __name__ == "__main__":
     main()

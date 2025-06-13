@@ -36,45 +36,49 @@ class BackpackExchange(BaseExchange):
         task_list = [self.session.get(url,params={"symbol":symbol}) for symbol in symbolList]
         data = await asyncio.gather(*task_list,return_exceptions=True)
 
-
         results = []
         for symbol, depth_quote in zip(symbolList, data):
-            if isinstance(depth_quote, Exception):
+            try:
+                if isinstance(depth_quote, Exception):
+                    self.logger.warning(f"获取{symbol}深度数据失败: {str(depth_quote)}")
+                    continue
+
+                if not self.is_valid_symbol(symbol):
+                    continue
+
+                base_coin, quote_coin,multipliers = self._split_symbol(symbol)
+                
+                if not base_coin:
+                    continue
+
+                usd = self.is_coin_base(quote_coin)
+
+                bid_price = float(depth_quote["bids"][-1][0])
+                bid_size = float(depth_quote["bids"][-1][1])
+
+                ask_price = float(depth_quote["asks"][0][0])
+                ask_size = float(depth_quote["asks"][0][1])
+
+                last_price = (bid_price + ask_price) / 2
+                quote = Quote(
+                        timestamp=timestamp,
+                        exchange='backpack',
+                        product=1,
+                        symbol=symbol,
+                        last_price=last_price,
+                        bid_price=bid_price,
+                        bid_size=bid_size,
+                        ask_price=ask_price,
+                        ask_size=ask_size,
+                        base_coin=base_coin,
+                        quote_coin=quote_coin,
+                        multipliers=multipliers,
+                        usd=usd
+                    )
+                results.append(quote.to_list())
+            except Exception as e:
+                self.logger.warning(f"处理{symbol}数据时出错: {str(e)}")
                 continue
-
-            if not self.is_valid_symbol(symbol):
-                continue
-
-            base_coin, quote_coin,multipliers = self._split_symbol(symbol)
-            
-            if not base_coin:
-                continue
-
-            usd = self.is_coin_base(quote_coin)
-
-            bid_price = float(depth_quote["bids"][-1][0])
-            bid_size = float(depth_quote["bids"][-1][1])
-
-            ask_price = float(depth_quote["asks"][0][0])
-            ask_size = float(depth_quote["asks"][0][1])
-
-            last_price = (bid_price + ask_price) / 2
-            quote = Quote(
-                    timestamp=timestamp,
-                    exchange='backpack',
-                    product=1,
-                    symbol=symbol,
-                    last_price=last_price,
-                    bid_price=bid_price,
-                    bid_size=bid_size,
-                    ask_price=ask_price,
-                    ask_size=ask_size,
-                    base_coin=base_coin,
-                    quote_coin=quote_coin,
-                    multipliers=multipliers,
-                    usd=usd
-                )
-            results.append(quote.to_list())
 
         return results
     
@@ -83,47 +87,51 @@ class BackpackExchange(BaseExchange):
         task_list = [self.session.get(url,params={"symbol":symbol}) for symbol in symbolList]
         data = await asyncio.gather(*task_list,return_exceptions=True)
 
-
         results = []
         for symbol, depth_quote in zip(symbolList, data):
-            if isinstance(depth_quote, Exception):
+            try:
+                if isinstance(depth_quote, Exception):
+                    self.logger.warning(f"获取{symbol}深度数据失败: {str(depth_quote)}")
+                    continue
+
+                symbol = symbol.replace('_PERP', '')
+
+                if not self.is_valid_symbol(symbol):
+                    continue
+
+                base_coin, quote_coin,multipliers = self._split_symbol(symbol)
+                
+                if not base_coin:
+                    continue
+
+                usd = self.is_coin_base(quote_coin)
+
+                bid_price = float(depth_quote["bids"][-1][0])
+                bid_size = float(depth_quote["bids"][-1][1])
+
+                ask_price = float(depth_quote["asks"][0][0])
+                ask_size = float(depth_quote["asks"][0][1])
+
+                last_price = (bid_price + ask_price) / 2
+                quote = Quote(
+                        timestamp=timestamp,
+                        exchange='backpack',
+                        product=2,
+                        symbol=symbol,
+                        last_price=last_price,
+                        bid_price=bid_price,
+                        bid_size=bid_size,
+                        ask_price=ask_price,
+                        ask_size=ask_size,
+                        base_coin=base_coin,
+                        quote_coin=quote_coin,
+                        multipliers=multipliers,
+                        usd=usd
+                    )
+                results.append(quote.to_list())
+            except Exception as e:
+                self.logger.warning(f"处理{symbol}数据时出错: {str(e)}")
                 continue
-
-            symbol = symbol.replace('_PERP', '')
-
-            if not self.is_valid_symbol(symbol):
-                continue
-
-            base_coin, quote_coin,multipliers = self._split_symbol(symbol)
-            
-            if not base_coin:
-                continue
-
-            usd = self.is_coin_base(quote_coin)
-
-            bid_price = float(depth_quote["bids"][-1][0])
-            bid_size = float(depth_quote["bids"][-1][1])
-
-            ask_price = float(depth_quote["asks"][0][0])
-            ask_size = float(depth_quote["asks"][0][1])
-
-            last_price = (bid_price + ask_price) / 2
-            quote = Quote(
-                    timestamp=timestamp,
-                    exchange='backpack',
-                    product=2,
-                    symbol=symbol,
-                    last_price=last_price,
-                    bid_price=bid_price,
-                    bid_size=bid_size,
-                    ask_price=ask_price,
-                    ask_size=ask_size,
-                    base_coin=base_coin,
-                    quote_coin=quote_coin,
-                    multipliers=multipliers,
-                    usd=usd
-                )
-            results.append(quote.to_list())
 
         return results
     
@@ -132,5 +140,3 @@ class BackpackExchange(BaseExchange):
         multipliers = 1.0
         (base_coin, quote_coin) = symbol.split('_')
         return base_coin, quote_coin, multipliers
-    
-    

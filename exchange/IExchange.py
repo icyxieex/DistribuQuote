@@ -79,11 +79,14 @@ class BaseExchange(IExchange):
 
     # 分发器
     async def process_ticker_item(self,timestamp:float,item:exchangeTaskItem):
-        if item.product == "spot":
-            return await self.with_timeout(self.get_spot_ticker(timestamp,item.task_list),self.timeout)
-        elif item.product == 'perp':
-            return await self.with_timeout(self.get_perp_ticker(timestamp,item.task_list),self.timeout)
-        return None
+        try:
+            if item.product == "spot":
+                return await self.with_timeout(self.get_spot_ticker(timestamp,item.task_list),self.timeout)
+            elif item.product == 'perp':
+                return await self.with_timeout(self.get_perp_ticker(timestamp,item.task_list),self.timeout)
+        except Exception as e:
+            raise e
+        
 
     def get_task_method(self) -> Dict[str,Callable]:
         # 返回被重写的函数指针
@@ -100,12 +103,10 @@ class BaseExchange(IExchange):
         try:
             return await asyncio.wait_for(coro, timeout=timeout)
         except asyncio.TimeoutError:
-            self.logger.warning(f"获取数据超时: {timeout}")
-            return None
+            raise asyncio.TimeoutError(f"获取数据超时: {timeout}")
         except Exception as e:
-            self.logger.warning(f"获取数据错误: {coro}, {e}")
-            return None
-
+            raise Exception(f"获取数据错误: {coro}, {e}")
+        
     # 是否是合法的symbol
     def is_valid_symbol(self,symbol:str) -> bool:
         """
