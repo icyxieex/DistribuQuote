@@ -2,7 +2,7 @@ from exchange.IExchange import BaseExchange
 from tool.session.ISession import ISession
 from model.quote import Quote
 from tool.logger import Logger
-
+import asyncio
 class GateioExchange(BaseExchange):
     def __init__(self,session:ISession,logger:Logger):
         self.timeout = 1
@@ -34,7 +34,7 @@ class GateioExchange(BaseExchange):
                     timestamp=timestamp,
                     exchange='gateio',
                     product=1,
-                    symbol=symbol,
+                    symbol=f"{base_coin}_{quote_coin}",
                     last_price=float(item.get("last", 0) or 0),
                     bid_price=float(item.get("highest_bid", 0) or 0),
                     bid_size=float(item.get("highest_size", 0) or 0.1),
@@ -50,13 +50,22 @@ class GateioExchange(BaseExchange):
         return results
     
     async def get_perp_ticker(self,timestamp:float,symbolList:list | None = None) -> list | None:
-        settle = 'usdt'
-        # 抓取数据
-        url = f"https://api.gateio.ws/api/v4/futures/{settle}/tickers"
-        data = await self.session.get(url)
+
+        url_usdt = f"https://api.gateio.ws/api/v4/futures/usdt/tickers"
+        url_btc = f"https://api.gateio.ws/api/v4/futures/btc/tickers"
+        # 并发
+        task_list = [self.session.get(url) for url in [url_usdt,url_btc]]
+        data = await asyncio.gather(*task_list,return_exceptions=True)
+
+        all_data = []
+        for item in data:
+            if isinstance(item, Exception):
+                self.logger.warning(f"gateio perp 错误: {str(item)}")
+                continue
+            all_data.extend(item)
 
         results = []
-        for item in data:
+        for item in all_data:
             symbol = item.get("contract", "UNKNOWN")
             if not self.is_valid_symbol(symbol):
                 continue
@@ -70,7 +79,7 @@ class GateioExchange(BaseExchange):
                 timestamp=timestamp,
                 exchange='gateio',
                 product=2,
-                symbol=symbol,
+                symbol=f"{base_coin}_{quote_coin}",
                 last_price=float(item.get("last", 0) or 0),
                 bid_price=float(item.get("highest_bid", 0) or 0),
                 bid_size=float(item.get("highest_size", 0) or 0.1),

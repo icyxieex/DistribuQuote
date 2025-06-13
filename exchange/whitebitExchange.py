@@ -39,7 +39,7 @@ class WhitebitExchange(BaseExchange):
                 timestamp=timestamp,
                 exchange='whitebit',
                 product=product,
-                symbol=symbol,
+                symbol=f"{base_coin}_{quote_coin}",
                 last_price=float(item.get("lastPrice", 0) or 0),
                 bid_price=float(item.get("highestBid", 0) or 0),
                 bid_size=float(item.get("bidSize", 0) or 0.1),

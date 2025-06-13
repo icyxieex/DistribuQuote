@@ -58,9 +58,9 @@ class BaseExchange(IExchange):
         self.timeout = timeout if timeout is not None else CONFIG.get_value('exchange.timeout', 1)
         self.second_limit = second_limit if second_limit is not None else CONFIG.get_value('exchange.second_limit', 10)
         # 结算货币
-        self.quote_coins = ['USDT','USDC',"BTC","ETH"]
+        self.quote_coins = ['USDT','USDC',"USD","BTC","ETH"]
         # u本位
-        self.usd_coins = ['USDT','USDC']
+        self.usd_coins = ['USDT','USDC',"USD"]
 
 
     async def get_spot_symbols(self) -> list[str] | None:

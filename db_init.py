@@ -76,6 +76,13 @@ def drop_table(clickhouse_conn: ClickHouseConn, table_name: str):
     return result
 
 
+# 清空表
+def truncate_table(clickhouse_conn: ClickHouseConn, table_name: str):
+    sql = f"TRUNCATE TABLE {table_name}"
+    result = clickhouse_conn.execute_query(sql)
+    print(f"已清空表：{table_name}")
+    return result
+
 
 def main():
     # 获取配置文件
@@ -97,14 +104,43 @@ def main():
     clickhouse_user = config.get_value('database.username')
     clickhouse_password = config.get_value('database.password')
 
+
+    # database:
+    #   host: 47.79.92.213
+    #   port: 9000
+    #   username: default
+    #   password: Qianxi123
+    #   database: crypto
+    #   table_name: ticker_quotes
+
+    # 数据库配置
+    # database_config = {
+    #     'host': '47.79.92.213',
+    #     'port': 9000,
+    #     'username': 'default',
+    #     'password': 'Qianxi123',
+    #     'database': 'crypto',
+    #     'table_name': 'ticker_quotes'
+    # }
+
+    # dell数据库配置
+    database_config = {
+        'host': '120.238.196.91',
+        'port': 9100,
+        'username': 'default',
+        'password': 'HD9Xj7Cwn6TIvkx5Dd6wmQNGdz53nd',
+        'database': 'crypto',
+        'table_name': 'ticker_quotes'
+    }
+
     # 获取clickhouse配置
     clickhouse_conn = ClickHouseConn(
         logger=logger,
-        host=clickhouse_host, 
-        port=clickhouse_port, 
-        database=clickhouse_database, 
-        user=clickhouse_user, 
-        password=clickhouse_password
+        host=database_config['host'], 
+        port=database_config['port'], 
+        database=database_config['database'], 
+        user=database_config['username'], 
+        password=database_config['password']
     )
     # create_database(clickhouse_conn,"crypto_test")
     # create_table(clickhouse_conn,"ticker_quotes")
@@ -122,13 +158,17 @@ def main():
 
     # 删除表
     # drop_table(clickhouse_conn,"ticker_quotes")
+
+    # 清空表
+    # truncate_table(clickhouse_conn,"ticker_quotes")
+
     # 进行数据库查询
-    # sql = f"SELECT * FROM ticker_quotes WHERE exchange = 'backpack' AND product = 'perp' AND symbol = 'VIRTUAL_USDC' limit 10"
+    # sql = f"SELECT * FROM ticker_quotes"
     # result = clickhouse_conn.execute_query(sql)
     # print(result)
-    sql = f"SELECT max(request_ts) FROM ticker_quotes"
-    result = clickhouse_conn.execute_query(sql)
-    print(result)
+    # sql = f"SELECT max(request_ts) FROM ticker_quotes"
+    # result = clickhouse_conn.execute_query(sql)
+    # print(result)
 
     
 
