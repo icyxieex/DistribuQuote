@@ -15,57 +15,57 @@ node_list:
       - "bitget"
       - "backpack"
   
-  - node_name: "Tutu3"
-    node_ip: "47.79.88.204"
-    node_port: 8080
-    local: "东京"
-    exchanges:
-      - "bybit"
-      - "backpack"
+  # - node_name: "Tutu3"
+  #   node_ip: "47.79.88.204"
+  #   node_port: 8080
+  #   local: "东京"
+  #   exchanges:
+  #     - "bybit"
+  #     - "backpack"
 
-  - node_name: "Tutu4"
-    node_ip: "47.79.93.243"
-    node_port: 8080
-    local: "东京"
-    exchanges:
-      - "gateio"
-      - "backpack"
+  # - node_name: "Tutu4"
+  #   node_ip: "47.79.93.243"
+  #   node_port: 8080
+  #   local: "东京"
+  #   exchanges:
+  #     - "gateio"
+  #     - "backpack"
       
-  - node_name: "Tutu5"
-    node_ip: "47.82.95.178"
-    node_port: 8080
-    local: "香港"
-    exchanges:
-      - "okx"
+  # - node_name: "Tutu5"
+  #   node_ip: "47.82.95.178"
+  #   node_port: 8080
+  #   local: "香港"
+  #   exchanges:
+  #     - "okx"
 
-  - node_name: "Tutu6"
-    node_ip: "47.79.95.163"
-    node_port: 8080
-    local: "东京"
-    exchanges:
-      - "whitebit"
-      - "backpack"
+  # - node_name: "Tutu6"
+  #   node_ip: "47.79.95.163"
+  #   node_port: 8080
+  #   local: "东京"
+  #   exchanges:
+  #     - "whitebit"
+  #     - "backpack"
 
-  - node_name: "Tutu7"
-    node_ip: "47.79.34.6"
-    node_port: 8080
-    local: "东京"
-    exchanges:
-      - "binance"
-      - "backpack"
+  # - node_name: "Tutu7"
+  #   node_ip: "47.79.34.6"
+  #   node_port: 8080
+  #   local: "东京"
+  #   exchanges:
+  #     - "binance"
+  #     - "backpack"
 
 
-  - node_name: "Tutu8"
-    node_ip: "47.79.95.50"
-    node_port: 8080
-    local: "东京"
-    exchanges:
-      - "backpack"
+  # - node_name: "Tutu8"
+  #   node_ip: "47.79.95.50"
+  #   node_port: 8080
+  #   local: "东京"
+  #   exchanges:
+  #     - "backpack"
 
-  - node_name: "Tutu9"
-    node_ip: "47.79.94.49"
-    node_port: 8080
-    local: "东京"
-    exchanges:
-      - "backpack"
+  # - node_name: "Tutu9"
+  #   node_ip: "47.79.94.49"
+  #   node_port: 8080
+  #   local: "东京"
+  #   exchanges:
+  #     - "backpack"
 

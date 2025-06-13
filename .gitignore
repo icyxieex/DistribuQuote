@@ -5,6 +5,7 @@ test.yaml
 market/
 Data/
 Logs/
+restart_node_logs/
 Test/
 *.pyc
 *.pkl
