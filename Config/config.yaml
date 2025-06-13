@@ -15,13 +15,13 @@ config_directory: ./Config
 data_directory: ./Data
 
 # 数据库配置
-database:
-  host: 120.238.196.91
-  port: 9100
-  username: default
-  password: HD9Xj7Cwn6TIvkx5Dd6wmQNGdz53nd
-  database: crypto_test
-  table_name: quote
+# database:
+#   host: 120.238.196.91
+#   port: 9100
+#   username: default
+#   password: HD9Xj7Cwn6TIvkx5Dd6wmQNGdz53nd
+#   database: crypto_test
+#   table_name: quote
 
 # database:
 #   host: 47.79.92.213
@@ -32,13 +32,13 @@ database:
 #   table_name: ticker_quotes
 
 # 数据库配置
-# database:
-#   host: 120.238.196.91
-#   port: 9100
-#   username: default
-#   password: HD9Xj7Cwn6TIvkx5Dd6wmQNGdz53nd
-#   database: crypto
-#   table_name: ticker_quotes
+database:
+  host: 120.238.196.91
+  port: 9100
+  username: default
+  password: HD9Xj7Cwn6TIvkx5Dd6wmQNGdz53nd
+  database: crypto
+  table_name: ticker_quotes
 
 # 工作节点配置
 work_node:
