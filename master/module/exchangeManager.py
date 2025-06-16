@@ -120,7 +120,7 @@ class ExchangeManager(IExchangeManager):
         has_failure = False
         for result_item in results:
             if result_item.get("status") == "failure":
-                self.logger.error(f"获取{result_item.get('ex_name')}交易所{result_item.get('product')}全量任务失败")
+                self.logger.warning(f"获取{result_item.get('ex_name')}交易所{result_item.get('product')}全量任务失败")
                 has_failure = True
                 continue
             new_task_list.append(ExchangeTaskItem(result_item.get("ex_name"),result_item.get("product"),result_item.get("result")))
@@ -153,6 +153,7 @@ class ExchangeManager(IExchangeManager):
         如果 generate_task_list 失败 (返回 False)，则 5 秒后重试。
         """
         self.logger.info("启动全量任务列表更新任务")
+        error_count = 0
         while True:
             try:
                 success = await self.generate_task_list()
@@ -161,8 +162,14 @@ class ExchangeManager(IExchangeManager):
                     now_time = calculate_beijing_time(int(time.time()))
                     self.logger.info(f"全量任务列表更新成功. {now_time}")
                     await asyncio.sleep(self.refresh_task_interval)
+                    error_count = 0
                 else:
-                    self.logger.error(f"全量任务列表更新失败. {self.retry_task_interval}秒后重试")
+                    error_count += 1
+                    if error_count > 50:
+                        self.logger.error(f"全量任务列表更新失败. {self.retry_task_interval}秒后重试")
+                        error_count = 0
+                    else:
+                        self.logger.warning(f"全量任务列表更新失败. {self.retry_task_interval}秒后重试")
                     await asyncio.sleep(self.retry_task_interval)  
 
             except asyncio.CancelledError:

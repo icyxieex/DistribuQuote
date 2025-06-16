@@ -60,7 +60,7 @@ exchange_manager:
   # 全量任务列表更新时间
   refresh_task_interval: 600
   # 出错时重试时间
-  retry_task_interval: 5
+  retry_task_interval: 10
 
 # 节点管理器配置
 node_manager:
