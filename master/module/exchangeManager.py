@@ -116,13 +116,20 @@ class ExchangeManager(IExchangeManager):
 
         new_task_list = []
 
+        # 存在失败的任务
+        has_failure = False
         for result_item in results:
             if result_item.get("status") == "failure":
-                return False
+                self.logger.error(f"获取{result_item.get('ex_name')}交易所{result_item.get('product')}全量任务失败")
+                has_failure = True
+                continue
             new_task_list.append(ExchangeTaskItem(result_item.get("ex_name"),result_item.get("product"),result_item.get("result")))
 
         # 更新任务列表
         self.task_list = new_task_list
+        # 存在失败的任务，则返回失败，5秒后重试
+        if has_failure:
+            return False
         return True
 
     async def start(self) -> None:
