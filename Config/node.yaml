@@ -7,13 +7,13 @@ node_list:
   #   exchanges:
   #     - "binance"
 
-  - node_name: "Tutu2"
-    node_ip: "47.79.43.25"
-    node_port: 8080
-    local: "东京"
-    exchanges:
-      - "bitget"
-      - "backpack"
+  # - node_name: "Tutu2"
+  #   node_ip: "47.79.43.25"
+  #   node_port: 8080
+  #   local: "东京"
+  #   exchanges:
+  #     - "bitget"
+  #     - "backpack"
   
   - node_name: "Tutu3"
     node_ip: "47.79.88.204"
@@ -36,14 +36,14 @@ node_list:
     node_port: 8080
     local: "香港"
     exchanges:
-      - "okx"
+      - "whitebit"
 
   - node_name: "Tutu6"
     node_ip: "47.79.95.163"
     node_port: 8080
     local: "东京"
     exchanges:
-      - "whitebit"
+      - "okx"
       - "backpack"
 
   - node_name: "Tutu7"
@@ -60,10 +60,18 @@ node_list:
     node_port: 8080
     local: "东京"
     exchanges:
+      - "bitget"
       - "backpack"
 
   - node_name: "Tutu9"
     node_ip: "47.79.94.49"
+    node_port: 8080
+    local: "东京"
+    exchanges:
+      - "backpack"
+
+  - node_name: "Tutu10"
+    node_ip: "47.79.34.80"
     node_port: 8080
     local: "东京"
     exchanges:

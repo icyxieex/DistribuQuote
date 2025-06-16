@@ -7,7 +7,7 @@ feishu_webhook_url: feishu_webhook_url
 
 telegram_notify: True
 telegram_token: 7948810069:AAHkG6f2Kul-P--KcqRvB1lgoRz00ddpVBo
-telegram_chat_id: 7249519954
+telegram_chat_id: -1002573918814
 
 log_directory: ./Logs
 config_directory: ./Config
@@ -49,7 +49,7 @@ work_node:
 
 # 主节点配置
 master:
-  ip: 47.74.18.207
+  ip: 47.79.43.25
   port: 18001
   connect_url: /node_comm
   # 发送心跳时间

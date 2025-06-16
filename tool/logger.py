@@ -5,6 +5,8 @@ from tool.config import YamlConfigReader
 from tool.session import ISession
 from tool.notify import TelegramHandler, FeishuHandler
 import colorlog
+import atexit
+from queue import Queue
 
 class Logger(object):
     def __init__(self,name:str = 'default_logger'):
@@ -96,8 +98,7 @@ class Logger(object):
         if config.get_value('telegram_notify', fallback=False):
             handlers.append(self._telegram_logger(config.get_value('telegram_token'), config.get_value('telegram_chat_id'), session))
 
-        # 使用 QueueListener 实现异步日志
-        from queue import Queue
+        
         log_queue = Queue(-1)  # -1 表示无限大小
         queue_handler = QueueHandler(log_queue)
         
@@ -110,9 +111,5 @@ class Logger(object):
         
         # 启动监听器
         listener.start()
-        
-        # 你可能需要一种方法来在程序退出时停止监听器，例如使用 atexit
-        import atexit
         atexit.register(listener.stop)
-
         return logger
