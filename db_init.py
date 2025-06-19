@@ -3,6 +3,8 @@ from tool.config import YamlConfigReader
 import os
 from tool.logger import Logger
 from tool.session.syncSession import SyncSession
+import time
+import threading
 
 # 创建数据库
 def create_database(clickhouse_conn: ClickHouseConn, database_name: str):
@@ -126,6 +128,26 @@ def create_temp_table(clickhouse_conn: ClickHouseConn, temp_table_name: str):
 #     clickhouse_conn.execute_query(sql)
 #     print(f"已迁移表：{old_table_name}")
 
+# 查看进度
+
+def monitor_insert_progress(clickhouse_conn, old_table_name, temp_table_name, interval=5):
+    total_rows = clickhouse_conn.execute_query(
+        f"SELECT count() FROM {old_table_name}"
+    )[0][0]
+    print(f"📊 开始监控：旧表共有 {total_rows} 行")
+
+    while True:
+        inserted_rows = clickhouse_conn.execute_query(
+            f"SELECT count() FROM {temp_table_name}"
+        )[0][0]
+
+        percent = (inserted_rows / total_rows) * 100 if total_rows > 0 else 0
+        print(f"✅ 已迁移 {inserted_rows} / {total_rows} 行 ({percent:.2f}%)")
+
+        if inserted_rows >= total_rows:
+            print("✅ 数据全部迁移完成")
+            break
+        time.sleep(interval)
 
 def main():
     # 获取配置文件
@@ -192,6 +214,47 @@ def main():
     temp_table_name = "ticker_quotes_temp"
     # create_temp_table(clickhouse_conn, temp_table_name)
 
+    # 迁移数据
+    # 获取clickhouse配置
+    # clickhouse_conn_2 = ClickHouseConn(
+    #     logger=logger,
+    #     host=database_config['host'], 
+    #     port=database_config['port'], 
+    #     database=database_config['database'], 
+    #     user=database_config['username'], 
+    #     password=database_config['password']
+    # )
+    # # 启动监控线程
+    # threading.Thread(
+    #     target=monitor_insert_progress,
+    #     args=(clickhouse_conn_2, old_table_name, temp_table_name),
+    #     daemon=True
+    # ).start()
+
+    # # 执行迁移
+    # clickhouse_conn.execute_query(f"INSERT INTO {temp_table_name} SELECT * FROM {old_table_name}")
+
+    # 检查数据
+    # sql = f"SELECT count() FROM {temp_table_name}"
+    # result = clickhouse_conn.execute_query(sql)
+    # print(result)
+
+    # 删除原表
+    # sql = f"DROP TABLE IF EXISTS {old_table_name}"
+    # clickhouse_conn.execute_query(sql)
+
+    # 重命名临时表
+    # sql = f"RENAME TABLE {temp_table_name} TO {old_table_name}"
+    # clickhouse_conn.execute_query(sql)
+    # print(f"已迁移表：{old_table_name}")
+
+    # 检查表
+    # sql = f"SELECT count() FROM {old_table_name}"
+    # result = clickhouse_conn.execute_query(sql)
+    # print(result)
+
+
+
 
 
 
@@ -203,7 +266,7 @@ def main():
     # create_table(clickhouse_conn,"ticker_quotes")
     # create_table(clickhouse_conn,"crypto_test.quote")
     # print(query_all_tables(clickhouse_conn))
-    # print(query_table_columns(clickhouse_conn,"ticker_quotes"))
+    # print(query_table_columns(clickhouse_conn,"ticker_quotes_temp"))
     # print(query_table_row_count(clickhouse_conn,"quote"))
     
     # 添加列
@@ -220,10 +283,10 @@ def main():
     # truncate_table(clickhouse_conn,"ticker_quotes")
 
     # 进行数据库查询
-    # sql = f"SELECT * FROM ticker_quotes limit 10"
+    # sql = f"SELECT * FROM ticker_quotes_temp limit 10"
     # result = clickhouse_conn.execute_query(sql)
     # print(result)
-    # sql = f"SELECT max(request_ts) FROM ticker_quotes"
+    # sql = f"SELECT max(request_ts) FROM ticker_quotes_temp"
     # result = clickhouse_conn.execute_query(sql)
     # print(result)
 
