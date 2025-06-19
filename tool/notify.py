@@ -24,9 +24,9 @@ class TelegramHandler(logging.Handler):
                 "text": message,
                 "parse_mode": "Markdown"
             }
-            self.session.post(url, json=data, timeout=3)
+            self.session.post(url, json=data, timeout=5)
         except Exception as e:
-            raise Exception(f"Telegram logging failed: {e}")
+            print(f"Telegram logging failed: {e}")
         
 class FeishuHandler(logging.Handler):
     def __init__(self, webhook_url: str,session: SyncSession):

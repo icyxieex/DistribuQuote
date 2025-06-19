@@ -132,6 +132,9 @@ class BaseExchange(IExchange):
             if symbol.endswith(quote_coin):
                 base_coin = symbol[:-len(quote_coin)]
                 multipliers = self._get_multipliers(base_coin)
+                if multipliers != 1.0:
+                    # 去掉base_coin的数字
+                    base_coin = re.sub(r'\d+', '', base_coin)
                 return base_coin, quote_coin, multipliers
         return None, None, multipliers
 
