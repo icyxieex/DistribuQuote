@@ -84,6 +84,49 @@ def truncate_table(clickhouse_conn: ClickHouseConn, table_name: str):
     return result
 
 
+def create_temp_table(clickhouse_conn: ClickHouseConn, temp_table_name: str):
+    sql = f"""
+        CREATE TABLE IF NOT EXISTS {temp_table_name}
+        (
+            request_ts   DateTime64(3),
+            exchange     LowCardinality(String),
+            product      Enum8('spot' = 1, 'perp' = 2),
+            symbol       String,
+            last_price   Float64,
+            bid_price    Float64,
+            bid_size     Float64,
+            ask_price    Float64,
+            ask_size     Float64,
+            base_coin    String,
+            quote_coin   String,
+            multipliers  Float64,
+            usd          Boolean
+        )
+        ENGINE = MergeTree
+        PARTITION BY toYYYYMMDD(request_ts)
+        ORDER BY (exchange, product, quote_coin, base_coin, intDiv(toUnixTimestamp64Milli(request_ts), 1000))
+        SETTINGS index_granularity = 8192;
+    """
+    clickhouse_conn.execute_query(sql)
+
+# 迁移表
+# def migrate_table(clickhouse_conn: ClickHouseConn):
+#     # 创建临时表
+#     old_table_name = "ticker_quotes"
+#     temp_table_name = "ticker_quotes_temp"
+#     create_temp_table(clickhouse_conn, temp_table_name)
+#     # 迁移数据
+#     sql = f"INSERT INTO {temp_table_name} SELECT * FROM {old_table_name}"
+#     clickhouse_conn.execute_query(sql)
+#     # 删除原表
+#     sql = f"DROP TABLE IF EXISTS {old_table_name}"
+#     clickhouse_conn.execute_query(sql)
+#     # 重命名临时表
+#     sql = f"RENAME TABLE {temp_table_name} TO {old_table_name}"
+#     clickhouse_conn.execute_query(sql)
+#     print(f"已迁移表：{old_table_name}")
+
+
 def main():
     # 获取配置文件
     ROOT_PATH = os.path.dirname(os.path.abspath(__file__))
@@ -142,6 +185,20 @@ def main():
         user=database_config['username'], 
         password=database_config['password']
     )
+
+    # 表迁移
+    # 创建临时表
+    old_table_name = "ticker_quotes"
+    temp_table_name = "ticker_quotes_temp"
+    # create_temp_table(clickhouse_conn, temp_table_name)
+
+
+
+
+
+
+
+
     # create_database(clickhouse_conn,"crypto_test")
     # create_table(clickhouse_conn,"ticker_quotes")
     # create_table(clickhouse_conn,"crypto_test.quote")
@@ -163,9 +220,9 @@ def main():
     # truncate_table(clickhouse_conn,"ticker_quotes")
 
     # 进行数据库查询
-    sql = f"SELECT * FROM ticker_quotes limit 10"
-    result = clickhouse_conn.execute_query(sql)
-    print(result)
+    # sql = f"SELECT * FROM ticker_quotes limit 10"
+    # result = clickhouse_conn.execute_query(sql)
+    # print(result)
     # sql = f"SELECT max(request_ts) FROM ticker_quotes"
     # result = clickhouse_conn.execute_query(sql)
     # print(result)

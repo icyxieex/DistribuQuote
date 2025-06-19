@@ -38,7 +38,7 @@ database:
   username: default
   password: HD9Xj7Cwn6TIvkx5Dd6wmQNGdz53nd
   database: crypto
-  table_name: ticker_quotes
+  table_name: ticker_quotes_temp
 
 # 工作节点配置
 work_node:
