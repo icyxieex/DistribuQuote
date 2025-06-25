@@ -163,7 +163,7 @@ class Master(IMaster):
         self.logger.info(f"WebSocket 服务可用地址 ws://{self.host}:{self.port}{self.connect_url}")
         self.logger.info("Master 服务已启动。")
         # 发送tg通知
-        self.tg_notify.send_message(f"Master{self.host}:{self.port} 服务已启动。")
+        self.tg_notify.send_message(f"Master 服务已启动。")
 
     async def stop(self):
         self.logger.info("正在停止 Master 服务...")
@@ -180,6 +180,8 @@ class Master(IMaster):
         if self._runner:
             await self._runner.cleanup()
         self.logger.info("Master 服务已停止。")
+        # 发送tg通知
+        self.tg_notify.send_message(f"Master 服务已停止。")
 
     def add_exchange(self,name:str,exchange:IExchange):
         self.exchange_manager.add_exchange(name,exchange)

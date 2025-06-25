@@ -106,7 +106,8 @@ async def main():
             send_heartbeat_interval=send_heartbeat_interval,
             connect_url=connect_url,
             temp_file_inserter=temp_file_inserter,
-            logger=logger)
+            logger=logger,
+            tg_notify=tg_notify)
         
         asyncSession = AsyncSession()
         gateio = GateioExchange(session=asyncSession,logger=logger)

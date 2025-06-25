@@ -288,6 +288,9 @@ class NodeWork(INodeWork):
             await self._aiohttp_session.close()
             self._aiohttp_session = None
             self.logger.info(f"Node '{self.node_name}': aiohttp ClientSession 已关闭。")
+        
+        # 发送tg通知
+        self.tg_notify.send_message(f"Node '{self.node_name}|{self.node_ip}': 已停止")
 
     async def _listen_to_master(self):
         if not (self._websocket_connection and not self._websocket_connection.closed):
