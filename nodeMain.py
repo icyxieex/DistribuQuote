@@ -132,7 +132,7 @@ async def main():
     except KeyboardInterrupt:
         logger.info("收到键盘中断信号。")
     finally:
-        await node.close_connection()
+        await node.stop()
         await asyncSession.close_session()
         temp_file_inserter.stop()
         clickhouse_conn.close()
