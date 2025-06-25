@@ -45,3 +45,24 @@ class FeishuHandler(logging.Handler):
         except Exception as e:
             raise Exception(f"Feishu logging failed: {e}")
 
+
+# 包装一个notify类，可以发送tg
+class TgNotify:
+    def __init__(self, bot_token: str,chat_id: str,session: SyncSession):
+        self.bot_token = bot_token
+        self.chat_id = chat_id
+        self.session = session
+
+    def send_message(self,message:str):
+        try:
+            url = f"https://api.telegram.org/bot{self.bot_token}/sendMessage"
+            data = {
+                "chat_id": self.chat_id,
+                "text": message,
+                "parse_mode": "Markdown"
+            }
+            self.session.post(url, json=data, timeout=5)
+        except Exception as e:
+            print(f"Telegram logging failed: {e}")
+        
+        

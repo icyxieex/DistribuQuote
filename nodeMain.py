@@ -11,6 +11,7 @@ import os
 from tool.config import YamlConfigReader
 from db.clickhousConn import ClickHouseConn
 from db.tempfile import TempFileInserter
+from tool.notify import TgNotify
 
 def get_node_info(node_ip,node_list):
     # 获取节点配置
@@ -37,6 +38,12 @@ async def main():
         node_ip = get_public_ip()
 
         logger = Logger(name=f'node_{node_ip}').pub_logger(log_path=log_path, config=config,session=log_session)
+
+        # 创建tg通知
+        tg_notify = TgNotify(
+            bot_token=config.get_value('telegram_token'),
+            chat_id=config.get_value('telegram_chat_id'),
+            session=log_session)
         
 
         # 数据库服务

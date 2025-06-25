@@ -4,6 +4,7 @@ from aiohttp import web, WSMsgType
 import json
 from exchange import IExchange
 from tool.logger import Logger
+from tool.notify import TgNotify
 # 服务模块
 from .module import NodeManager,ExchangeManager,TaskManager
 
@@ -35,6 +36,7 @@ class Master(IMaster):
                  node_manager:NodeManager,
                  exchange_manager:ExchangeManager,
                  task_manager:TaskManager,
+                 tg_notify:TgNotify,
                  connect_url:str,
                  send_heartbeat_interval:int,
                  host:str = "0.0.0.0",
@@ -62,6 +64,8 @@ class Master(IMaster):
         self.task_manager = task_manager
         # 日志
         self.logger = logger
+        # tg通知
+        self.tg_notify = tg_notify
 
     async def websocket_handler(self, request: web.Request) -> web.WebSocketResponse:
         """
@@ -126,7 +130,7 @@ class Master(IMaster):
                         await ws.send_json({"status": "error", "message": f"服务器错误: {str(e)}"})
                 
                 elif msg.type == WSMsgType.ERROR:
-                    self.logger.error(f"{request.remote} 的 WebSocket 连接错误: {ws.exception()}")
+                    self.logger.warning(f"{request.remote} 的 WebSocket 连接错误: {ws.exception()}")
                 elif msg.type == WSMsgType.CLOSED:
                     self.logger.info(f"来自 {request.remote} 的 WebSocket 连接已关闭 (节点: {node_name_for_this_connection})")
         
@@ -153,13 +157,23 @@ class Master(IMaster):
         await self.exchange_manager.start()
         # 启动任务分发任务
         await self.task_manager.start()
+        # 启动节点监控任务
+        await self.node_manager.start()
     
         self.logger.info(f"WebSocket 服务可用地址 ws://{self.host}:{self.port}{self.connect_url}")
         self.logger.info("Master 服务已启动。")
+        # 发送tg通知
+        self.tg_notify.send_message(f"Master{self.host}:{self.port} 服务已启动。")
 
     async def stop(self):
         self.logger.info("正在停止 Master 服务...")
         await self.node_manager.close_all_connections_and_clear()
+        # 停止任务分发任务
+        await self.task_manager.stop()
+        # 停止交易所的全量任务列表更新任务
+        await self.exchange_manager.stop()
+        # 停止节点监控任务
+        await self.node_manager.stop()
 
         if self._site:
             await self._site.stop()

@@ -5,11 +5,11 @@ import time
 import json
 from abc import ABC, abstractmethod
 from typing import Dict, List, Optional 
-from tool.logger import Logger
+from logging import Logger
 from exchange.IExchange import IExchange
 from model import ExchangeTaskItem
 from db.tempfile import TempFileInserter
-
+from tool.notify import TgNotify
 class INodeWork(ABC):
     @abstractmethod
     def register_exchange(self,name:str,exchange:IExchange):
@@ -51,7 +51,8 @@ class NodeWork(INodeWork):
                  send_heartbeat_interval: int,
                  connect_url: str,
                  temp_file_inserter: TempFileInserter,
-                 logger:Logger):
+                 logger:Logger,
+                 tg_notify:TgNotify):
         # 配置
         self.retry_register_interval = retry_register_interval
         self.send_heartbeat_interval = send_heartbeat_interval
@@ -80,6 +81,9 @@ class NodeWork(INodeWork):
         self.temp_file_inserter = temp_file_inserter
         self.data_inserter_task = None
         self.logger = logger
+
+        # tg通知
+        self.tg_notify = tg_notify
 
     def register_exchange(self, name: str, exchange: IExchange):
         self.exchanges[name] = exchange
@@ -177,7 +181,7 @@ class NodeWork(INodeWork):
             return False
         
         if not (self._websocket_connection and not self._websocket_connection.closed):
-             self.logger.error(f"Node '{self.node_name}': 心跳失败，与主节点无有效连接。")
+             self.logger.warning(f"Node '{self.node_name}': 心跳失败，与主节点无有效连接。")
              return False
         
         payload = {
@@ -190,7 +194,7 @@ class NodeWork(INodeWork):
             await self._websocket_connection.send_json(payload)
             return True
         except (aiohttp.ClientError, Exception) as e:
-            self.logger.error(f"Node '{self.node_name}': 发送心跳时出错: {e}")
+            self.logger.warning(f"Node '{self.node_name}': 发送心跳时出错: {e}")
             return False
 
     async def _ensure_connection(self) -> bool:
@@ -307,7 +311,7 @@ class NodeWork(INodeWork):
                     self.logger.info(f"Node '{self.node_name}': 主节点关闭了WebSocket连接。")
                     break 
                 elif msg.type == aiohttp.WSMsgType.ERROR:
-                    self.logger.error(f"Node '{self.node_name}': 监听时WebSocket连接错误: {self._websocket_connection.exception()}")
+                    self.logger.warning(f"Node '{self.node_name}': 监听时WebSocket连接错误: {self._websocket_connection.exception()}")
                     break
                 elif msg.type in (aiohttp.WSMsgType.CLOSING, aiohttp.WSMsgType.CLOSE):
                     self.logger.info(f"Node '{self.node_name}': WebSocket 正在关闭/已关闭。")
@@ -318,7 +322,7 @@ class NodeWork(INodeWork):
         except asyncio.CancelledError:
             self.logger.info(f"Node '{self.node_name}': 监听任务被取消。")
         except Exception as e:
-            self.logger.error(f"Node '{self.node_name}': 监听主节点消息时发生意外错误: {e}")
+            self.logger.warning(f"Node '{self.node_name}': 监听主节点消息时发生意外错误: {e}")
         finally:
             self.logger.info(f"Node '{self.node_name}': 监听任务结束。")
  
@@ -348,12 +352,15 @@ class NodeWork(INodeWork):
                 # 连接管理循环
                 self._connection_manager_task = loop.create_task(self._manage_connection_loop())
                 self.logger.info(f"Node '{self.node_name}': 自动连接管理任务已启动！！！")
+                # 进行tg通知
+                self.tg_notify.send_message(f"Node '{self.node_name}|{self.node_ip}': 已启动")
             except RuntimeError:
                 self.logger.error(f"Node '{self.node_name}': 无法启动连接管理任务，没有正在运行的事件循环。")
 
     async def _manage_connection_loop(self):
         """持续管理与主节点的连接和注册状态。"""
         self.logger.info(f"Node '{self.node_name}': 启动连接管理器...")
+        error_count = 0
         while True:
             try:
                 if not await self._ensure_connection():
@@ -367,6 +374,7 @@ class NodeWork(INodeWork):
                     continue
                 
                 self.logger.info(f"Node '{self.node_name}': 已成功注册到主节点。")
+                error_count = 0
 
                 self._listen_task = asyncio.create_task(self._listen_to_master())
                 self._heartbeat_task = asyncio.create_task(self._periodic_heartbeat())
@@ -379,10 +387,13 @@ class NodeWork(INodeWork):
                     await asyncio.gather(self._listen_task, self._heartbeat_task, return_exceptions=True)
 
             except Exception as e:
-                self.logger.error(f"Node '{self.node_name}': 连接管理循环中发生意外错误: {e}", exc_info=True)
+                self.logger.warning(f"Node '{self.node_name}': 连接管理循环中发生意外错误: {e}", exc_info=True)
             
             self.logger.warning(f"Node '{self.node_name}': 连接丢失，准备重新连接...")
             await self.close_connection()
+            error_count += 1
+            if error_count > 10:
+                self.logger.error(f"Node '{self.node_name}': 连续重连失败10次,请检查网络问题或主节点是否正常运行")
 
     # 异步处理
     async def _process_item_async(self, ex_instance: IExchange, timestamp:float, item: ExchangeTaskItem, ex_name: str):

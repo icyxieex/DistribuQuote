@@ -5,7 +5,7 @@ import asyncio
 import time
 from tool.common import write_yaml_file
 from aiohttp import web
-from tool.logger import Logger
+from logging import Logger
 # 这里定义的是对外部的接口
 class INodeManager(ABC):
     @abstractmethod
@@ -35,6 +35,14 @@ class INodeManager(ABC):
     @abstractmethod
     def close_all_connections_and_clear(self):
         pass
+
+    @abstractmethod
+    def start(self):
+        pass
+
+    @abstractmethod
+    def stop(self):
+        pass
     
 class NodeManager(INodeManager):
     def __init__(self,
@@ -51,6 +59,68 @@ class NodeManager(INodeManager):
 
         # 节点保存路径
         self.node_save_path = node_save_path
+
+        # 监听子节点是否长时间断开
+        self.listen_node_task = None
+        # 每一分钟检查一次
+        self.check_interval = 60
+        # 节点断开时间
+        self._node_disconnect_time: Dict[str, float] = {}
+
+    async def start(self):
+        if self.listen_node_task is None:
+            self.listen_node_task = asyncio.create_task(self._listen_node_task())
+            self.logger.info("节点监控任务已启动。")
+
+    async def stop(self):
+        if self.listen_node_task:
+            self.listen_node_task.cancel()
+            try:
+                await self.listen_node_task
+            except asyncio.CancelledError:
+                self.logger.info("节点监控任务已成功取消。")
+            self.listen_node_task = None
+        await self.close_all_connections_and_clear()
+
+    async def _listen_node_task(self):
+        # node_list是全量节点列表，监听nodes中是否长时间没有node_list中的节点，如果超过10分钟，则报错
+        while True:
+            await asyncio.sleep(self.check_interval)
+            current_time = time.time()
+            configured_node_names = {node.get('node_name') for node in self.node_list}
+
+            async with self._lock:
+                connected_node_names = set()
+                # 检查心跳超时的节点
+                for node_name, node_info in list(self.nodes.items()):
+                    # 3分钟无心跳则认为节点失联
+                    if current_time - node_info.last_heartbeat > 180:
+                        self.logger.warning(f"节点 '{node_name}' 心跳超时，关闭其连接。")
+                        if node_info.ws and not node_info.ws.closed:
+                            await node_info.ws.close(code=1001, message=b'Heartbeat timeout')
+                        self.nodes.pop(node_name)
+                    else:
+                        connected_node_names.add(node_name)
+
+            # 检查所有配置的节点，哪些处于断开状态
+            for node_name in configured_node_names:
+                if node_name in connected_node_names:
+                    # 节点已连接，如果之前是断开状态，则移除标记
+                    if node_name in self._node_disconnect_time:
+                        del self._node_disconnect_time[node_name]
+                        self.logger.info(f"节点 '{node_name}' 已重新连接。")
+                else:
+                    # 节点未连接
+                    if node_name not in self._node_disconnect_time:
+                        # 首次发现节点未连接
+                        self.logger.warning(f"配置的节点 '{node_name}' 当前未连接。")
+                        self._node_disconnect_time[node_name] = current_time
+                    else:
+                        # 节点持续未连接，检查是否超过10分钟
+                        disconnect_duration = current_time - self._node_disconnect_time[node_name]
+                        if disconnect_duration > 60 * 5: # 5分钟
+                            self.logger.error(f"节点 '{node_name}' 未连接已超过5分钟（{int(disconnect_duration)}秒）。")
+
 
     async def register_node_details(self, node_name: str, node_ip: str, node_port: int, ws: web.WebSocketResponse):
         async with self._lock:
@@ -73,7 +143,6 @@ class NodeManager(INodeManager):
                 # 获取节点支持的交易所
                 exchanges = self.distribute_node(node_name)
 
-                # 注意：exchanges 默认为空列表，因为 NodeWork 的注册消息不包含它
                 node_info = NodeInfoItem(
                     node_name=node_name,
                     node_ip=node_ip,

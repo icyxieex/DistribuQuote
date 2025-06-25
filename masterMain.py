@@ -5,11 +5,12 @@ from tool.session.asyncSession import AsyncSession
 from tool.session.syncSession import SyncSession
 from tool.config import YamlConfigReader
 from tool.logger import Logger
+from tool.notify import TgNotify
 from master.module import NodeManager,ExchangeManager,TaskManager
 import os
 
 async def main():
-     # 获取配置文件
+    # 获取配置文件
     ROOT_PATH = os.path.dirname(os.path.abspath(__file__))
     config_path = os.path.join(ROOT_PATH, "Config",'config.yaml')
     # 全局配置文件
@@ -22,6 +23,13 @@ async def main():
     log_session = SyncSession()
     log_path = config.get_value('log_directory')
     logger = Logger(name='master').pub_logger(log_path=log_path, config=config,session=log_session)
+
+
+    # 创建tg通知
+    tg_notify = TgNotify(
+        bot_token=config.get_value('telegram_token'),
+        chat_id=config.get_value('telegram_chat_id'),
+        session=log_session)
         
 
     # 节点管理器
@@ -63,10 +71,12 @@ async def main():
         node_manager=node_manager,
         exchange_manager=exchange_manager,
         task_manager=task_manager,
+        tg_notify=tg_notify,
         connect_url=connect_url,
         send_heartbeat_interval=send_heartbeat_interval,
         host=master_ip,
         port=master_port)
+    
     # 初始化交易所
     asyncSession = AsyncSession()
     gateio = GateioExchange(session=asyncSession,logger=logger)

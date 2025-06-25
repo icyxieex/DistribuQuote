@@ -255,18 +255,11 @@ def main():
 
 
 
-
-
-
-
-
-
-
     # create_database(clickhouse_conn,"crypto_test")
     # create_table(clickhouse_conn,"ticker_quotes")
     # create_table(clickhouse_conn,"crypto_test.quote")
     # print(query_all_tables(clickhouse_conn))
-    # print(query_table_columns(clickhouse_conn,"ticker_quotes_temp"))
+    # print(query_table_columns(clickhouse_conn,"ticker_quotes"))
     # print(query_table_row_count(clickhouse_conn,"quote"))
     
     # 添加列
