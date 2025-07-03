@@ -119,6 +119,13 @@ class TempFileInserter:
             self.try_upload(max_total_rows)
             end_time = time.time()
             print(f"Upload time: {end_time - start_time:.2f} seconds. Round Finished.")
+            
+            # 无论成功还是失败都要休眠，避免死循环
             if self.status == 0 and self.inserted_rows <= max_total_rows:
                 await asyncio.sleep(interval)
+            else:
+                # 失败时使用更长的延迟，减少对系统的压力
+                failure_interval = min(interval * 3, 60)  # 最长60秒
+                print(f"Upload failed, waiting {failure_interval} seconds before retry...")
+                await asyncio.sleep(failure_interval)
        
