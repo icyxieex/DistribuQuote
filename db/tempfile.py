@@ -34,7 +34,6 @@ class TempFileInserter:
         os.rename(temp_path, final_path)
 
     def try_upload(self, max_total_rows=500000):
-        print("hello")
         files = sorted(f for f in os.listdir(self.upload_dir) if f.endswith(".xz"))
         if not files:
             self.status = 0
@@ -44,10 +43,8 @@ class TempFileInserter:
         combined_data = []
         files_to_delete = []
 
-        print("hell2o")
         for file in files:
             full_path = os.path.join(self.upload_dir, file)
-            print("hell3o")
             try:
                 with lzma.open(full_path, "rb") as f:
                     data = pickle.load(f)
@@ -58,6 +55,7 @@ class TempFileInserter:
                 if len(combined_data) >= max_total_rows:
                     break  # 达到最大行数提前上传
             except Exception as e:
+                print(f"Failed to load {file}: {e}")
                 self.error_count += 1
                 if self.error_count >= 10:
                     self.logger.error(f"Failed to load {file}: {e}")
