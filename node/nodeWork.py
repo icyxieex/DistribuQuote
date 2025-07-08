@@ -39,6 +39,20 @@ class INodeWork(ABC):
         """
         pass
 
+    @abstractmethod
+    async def stop(self):
+        """
+        停止
+        """
+        pass
+
+    @abstractmethod
+    async def start(self):
+        """
+        启动
+        """
+        pass
+
 
 class NodeWork(INodeWork):
     def __init__(self, 
@@ -288,9 +302,6 @@ class NodeWork(INodeWork):
             await self._aiohttp_session.close()
             self._aiohttp_session = None
             self.logger.info(f"Node '{self.node_name}': aiohttp ClientSession 已关闭。")
-        
-        # 发送tg通知
-        self.tg_notify.send_message(f"Node '{self.node_name}|{self.node_ip}': 已停止")
 
     async def _listen_to_master(self):
         if not (self._websocket_connection and not self._websocket_connection.closed):
@@ -359,6 +370,21 @@ class NodeWork(INodeWork):
                 self.tg_notify.send_message(f"Node '{self.node_name}|{self.node_ip}': 已启动")
             except RuntimeError:
                 self.logger.error(f"Node '{self.node_name}': 无法启动连接管理任务，没有正在运行的事件循环。")
+
+    async def stop(self):
+        """停止连接管理循环"""
+        if self._connection_manager_task and not self._connection_manager_task.done():
+            self._connection_manager_task.cancel()
+            try:
+                await self._connection_manager_task
+            except asyncio.CancelledError:
+                self.logger.info(f"Node '{self.node_name}': 连接管理任务已成功取消。")
+        
+        # close_connection会关闭所有子任务和连接
+        await self.close_connection()
+
+        self.logger.info(f"Node '{self.node_name}': 已成功停止。")
+        self.tg_notify.send_message(f"Node '{self.node_name}|{self.node_ip}': 已停止")
 
     async def _manage_connection_loop(self):
         """持续管理与主节点的连接和注册状态。"""
