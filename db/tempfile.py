@@ -73,6 +73,7 @@ class TempFileInserter:
                     data=combined_data,
                     columns=Quote.key_to_list()
                 )
+                self.logger.info(f"[{datetime.now()}] 成功上传 {len(combined_data)} 行数据 到 {self.table_name}")
                 
                 for path in files_to_delete:
                     os.remove(path)
