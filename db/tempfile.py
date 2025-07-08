@@ -55,10 +55,8 @@ class TempFileInserter:
                 if len(combined_data) >= max_total_rows:
                     break  # 达到最大行数提前上传
             except Exception as e:
-                print(f"Failed to load {file}: {e}")
                 self.error_count += 1
-                if self.error_count >= 10:
-                    self.logger.error(f"Failed to load {file}: {e}")
+                self.logger.error(f"加载文件{file}失败: {e}")
                 continue
 
         if not combined_data:
@@ -77,7 +75,6 @@ class TempFileInserter:
                 
                 for path in files_to_delete:
                     os.remove(path)
-                print(f"[{datetime.now()}] Uploaded {len(combined_data)} rows from {len(files_to_delete)} files")
                 self.inserted_rows = len(combined_data)
                 self.status = 0
                 self.error_count = 0

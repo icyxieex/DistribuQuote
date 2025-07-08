@@ -76,7 +76,6 @@ class ClickHouseConn:
 
         try:
             result = self.client.execute(query, data, types_check=True)
-            self.logger.info(f"成功写入{len(data)}行数据到{self.database}.{table_name}")
             return len(data) 
         except Exception as e:
             self.logger.error(f"Error during batch insert into '{self.database}.{table_name}': {e}")
