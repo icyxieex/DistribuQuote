@@ -53,6 +53,7 @@ class TempFileInserter:
                         files_to_delete.append(full_path)
 
                 if len(combined_data) >= max_total_rows:
+                    print(f"[{datetime.now()}] Reached max total rows: {len(combined_data)}")
                     break  # 达到最大行数提前上传
             except Exception as e:
                 self.error_count += 1
