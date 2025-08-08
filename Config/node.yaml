@@ -20,7 +20,7 @@ node_list:
     node_port: 8080
     local: "东京"
     exchanges:
-      - "bybit"
+      - "gateio"
       - "backpack"
 
   - node_name: "Tutu4"
@@ -28,7 +28,6 @@ node_list:
     node_port: 8080
     local: "东京"
     exchanges:
-      - "gateio"
       - "backpack"
       
   - node_name: "Tutu5"
@@ -43,7 +42,7 @@ node_list:
     node_port: 8080
     local: "东京"
     exchanges:
-      - "okx"
+      - "bybit"
       - "backpack"
 
   - node_name: "Tutu7"
@@ -68,6 +67,7 @@ node_list:
     node_port: 8080
     local: "东京"
     exchanges:
+      - "okx"
       - "backpack"
 
   - node_name: "Tutu10"

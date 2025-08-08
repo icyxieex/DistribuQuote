@@ -283,6 +283,9 @@ def main():
     # result = clickhouse_conn.execute_query(sql)
     # print(result)
 
+    sql = "select * from ticker_quotes limit 10"
+    result = clickhouse_conn.execute_query(sql)
+    print(result)
     
 
 if __name__ == "__main__":

@@ -145,7 +145,7 @@ class Master(IMaster):
                 self.logger.info(f"来自 {request.remote} 的 WebSocket 连接在完全注册前关闭。")
             if not ws.closed:
                 await ws.close()
-        return ws
+        # return ws
 
     async def start(self):
         self._runner = web.AppRunner(self.app)
