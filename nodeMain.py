@@ -1,4 +1,5 @@
 # 子节点的进程
+from exchange.asterExchange import AsterExchange
 from node.nodeWork import NodeWork
 from tool.session.asyncSession import AsyncSession
 from tool.session.syncSession import SyncSession
@@ -117,6 +118,7 @@ async def main():
         whitebit = WhitebitExchange(session=asyncSession,logger=logger)
         okx = OkxExchange(session=asyncSession,logger=logger)
         backpack = BackpackExchange(session=asyncSession,logger=logger)
+        aster = AsterExchange(session=asyncSession,logger=logger)
 
         node.register_exchange("binance",binance)
         node.register_exchange("bybit",bybit)
@@ -125,6 +127,7 @@ async def main():
         node.register_exchange("okx",okx)
         node.register_exchange("gateio",gateio)
         node.register_exchange("backpack",backpack)
+        node.register_exchange("aster",aster)
         node.start()
 
         while True:
