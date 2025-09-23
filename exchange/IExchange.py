@@ -6,7 +6,7 @@ from typing import Dict,Callable
 import asyncio
 from tool.logger import Logger
 import re
-
+import os
 class IExchange(ABC):
     @abstractmethod
     async def get_spot_symbols(self) -> list | None:
@@ -55,10 +55,8 @@ class BaseExchange(IExchange):
     def __init__(self,session: ISession,logger:Logger,timeout:int=None,second_limit:int=None):
         self.session = session
         self.logger = logger
-        self.timeout = timeout if timeout is not None else CONFIG.get_value('exchange.timeout', 1)
-        self.second_limit = second_limit if second_limit is not None else CONFIG.get_value('exchange.second_limit', 10)
         # 结算货币
-        self.quote_coins = ['USDT','USDC',"USD","BTC","ETH"]
+        self.quote_coins = ['USDT','USDC',"USD","BTC","ETH","FORM","USD1"]
         # u本位
         self.usd_coins = ['USDT','USDC',"USD"]
 

@@ -1,3 +1,4 @@
+from exchange.asterExchange import AsterExchange
 from master import Master
 import asyncio
 from exchange import BinanceExchange,GateioExchange,BybitExchange,BitgetExchange,WhitebitExchange,OkxExchange,BackpackExchange
@@ -86,6 +87,7 @@ async def main():
     whitebit = WhitebitExchange(session=asyncSession,logger=logger)
     okx = OkxExchange(session=asyncSession,logger=logger)
     backpack = BackpackExchange(session=asyncSession,logger=logger)
+    aster = AsterExchange(session=asyncSession,logger=logger)
     # 添加交易所
     master_server.add_exchange("gateio",gateio)
     master_server.add_exchange("binance",binance)
@@ -94,7 +96,7 @@ async def main():
     master_server.add_exchange("whitebit",whitebit)
     master_server.add_exchange("okx",okx)
     master_server.add_exchange("backpack",backpack)
-
+    master_server.add_exchange("aster",aster)
     # 启动主节点
     try:
         await master_server.start()

@@ -76,4 +76,5 @@ node_list:
     local: "东京"
     exchanges:
       - "backpack"
+      - "aster"
 

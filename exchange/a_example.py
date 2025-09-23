@@ -4,6 +4,7 @@ import time
 import asyncio
 from model.quote import Quote
 from tool.logger import Logger
+from tool.session.asyncSession import AsyncSession
 # 示例交易所,请根据实际情况修改,
 class BinanceExchange(BaseExchange):
     def __init__(self,session:ISession,logger:Logger):
@@ -72,3 +73,4 @@ class BinanceExchange(BaseExchange):
             )
             results.append(quote.to_list())
         return results
+
