@@ -58,7 +58,6 @@ class KucoinExchange(BaseExchange):
         for item in data.get("data", []):
             symbol = item.get("symbol", "UNKNOWN")
             if not self.is_valid_symbol(symbol):
-                print(symbol)
                 continue
             base_coin, quote_coin,multipliers = self._split_symbol(symbol)
             if not base_coin:
