@@ -29,6 +29,7 @@ node_list:
     local: "东京"
     exchanges:
       - "backpack"
+      - "kucoin"
       
   - node_name: "Tutu5"
     node_ip: "47.82.95.178"
